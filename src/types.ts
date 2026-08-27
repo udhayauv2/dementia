@@ -8,6 +8,22 @@ export type DementiaStage =
 
 export type CognitiveDomain = 'memory' | 'attention' | 'logic' | 'response_time';
 
+export type CognitiveCategory = 
+  | 'MEMORY_RECALL'
+  | 'ATTENTION_OBSERVATION'
+  | 'ASSOCIATION_RECOGNITION'
+  | 'SEQUENCE_ORDERING'
+  | 'DAILY_LIFE_FAMILIARITY'
+  | 'VISUAL_SPATIAL';
+
+export interface CategoryInfo {
+  id: CognitiveCategory;
+  name: string;
+  icon: string;
+  description: string;
+  gameCount: number;
+}
+
 export interface User {
   id: string;
   email: string;

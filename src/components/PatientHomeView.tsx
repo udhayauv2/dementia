@@ -1,52 +1,19 @@
 import React from 'react';
 import { PatientProfile } from '../types';
-import { gameRegistry } from '../games/GameRegistry';
+import { gameRegistry, CATEGORIES_METADATA } from '../games/GameRegistry';
 import { Avatar } from './Avatar';
 import { 
   Brain, Sparkles, Trophy, Bell, Camera, 
   Play, Flame, Heart, Zap, Target, Eye, Layers, ArrowRight,
-  Award, TrendingUp, ChevronRight
+  Award, TrendingUp, ChevronRight, Grid, ListFilter
 } from 'lucide-react';
 
 interface PatientHomeViewProps {
   patient: PatientProfile;
   onLaunchGame: (gameId: string) => void;
   onOpenAICaretaker: () => void;
-  onSelectSubView: (view: 'games' | 'reminders' | 'memories' | 'milestones') => void;
+  onSelectSubView: (view: 'games' | 'categories' | 'reminders' | 'memories' | 'milestones') => void;
 }
-
-const GAME_META = {
-  memory_training: {
-    icon: Brain,
-    tag: 'Memory & Recall',
-    code: 'DOM_MEM_01',
-  },
-  touch_sequence: {
-    icon: Zap,
-    tag: 'Response Time & Sound',
-    code: 'DOM_REA_02',
-  },
-  concentration: {
-    icon: Target,
-    tag: 'Attention & Focus',
-    code: 'DOM_ATT_03',
-  },
-  icon_identification: {
-    icon: Heart,
-    tag: 'Daily Items & Naming',
-    code: 'DOM_LAN_04',
-  },
-  graph_interpretation: {
-    icon: Layers,
-    tag: 'Trail Making Test',
-    code: 'DOM_VIS_05',
-  },
-  vision_adaptation: {
-    icon: Eye,
-    tag: 'Visual Search',
-    code: 'DOM_SPA_06',
-  },
-};
 
 export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
   patient,
@@ -55,6 +22,7 @@ export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
   onSelectSubView,
 }) => {
   const games = gameRegistry.getAllGames();
+  const categories = gameRegistry.getCategories();
   const firstName = patient.fullName ? patient.fullName.split(' ')[0] : 'Arthur';
   const streakCount = patient.streakDays || 7;
 
@@ -114,11 +82,11 @@ export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
           {/* Quick AI Caretaker Action */}
           <div className="flex items-center space-x-2 w-full md:w-auto shrink-0">
             <button
-              onClick={() => onSelectSubView('milestones')}
-              className="flex-1 md:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xs text-xs font-bold uppercase tracking-wider shadow-2xs transition-colors cursor-pointer"
+              onClick={() => onSelectSubView('categories')}
+              className="flex-1 md:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-300 rounded-xs text-xs font-bold uppercase tracking-wider shadow-2xs transition-colors cursor-pointer"
             >
-              <Trophy className="w-3.5 h-3.5 text-amber-600" />
-              <span>View Badges</span>
+              <Grid className="w-3.5 h-3.5 text-indigo-600" />
+              <span>All 36 Games</span>
             </button>
 
             <button
@@ -200,54 +168,100 @@ export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
           </div>
 
           <div className="p-2.5 px-4">
-            <div className="hd-stat-label">Last MMSE Assessment</div>
+            <div className="hd-stat-label">Total Drills Library</div>
             <div className="flex items-baseline space-x-2">
-              <div className="hd-stat-value text-slate-800">{patient.lastMmseScore ?? 27}/30</div>
-              <span className="text-[10px] font-mono text-slate-500 font-bold">
-                Normal Range
+              <div className="hd-stat-value text-indigo-700">{games.length} Games</div>
+              <span className="text-[10px] font-mono text-indigo-600 font-bold">
+                6 Categories
               </span>
             </div>
           </div>
         </div>
       </div>
 
-      {/* Recommended Cognitive Drills Grid */}
+      {/* 6 Category Quick Access Banners */}
+      <div className="hd-card bg-white shadow-2xs p-4">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center space-x-2">
+            <ListFilter className="w-4 h-4 text-blue-600" />
+            <h2 className="text-xs font-bold text-slate-800 uppercase tracking-wider">
+              Browse 36 Games by Clinical Category
+            </h2>
+          </div>
+          <button
+            onClick={() => onSelectSubView('categories')}
+            className="text-xs font-bold text-blue-600 hover:text-blue-700 flex items-center space-x-1 transition-colors cursor-pointer"
+          >
+            <span>Open Category Explorer</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
+          {categories.map((cat) => (
+            <button
+              key={cat.id}
+              onClick={() => onSelectSubView('categories')}
+              className="p-3 bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-300 rounded-xl text-left transition-all cursor-pointer group"
+            >
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-xl group-hover:scale-110 transition-transform">{cat.icon}</span>
+                <span className="text-[10px] font-bold font-mono px-1.5 py-0.5 bg-white text-slate-700 rounded-full border border-slate-200">
+                  {cat.gameCount}
+                </span>
+              </div>
+              <h3 className="text-xs font-extrabold text-slate-900 group-hover:text-blue-700 leading-tight">
+                {cat.name}
+              </h3>
+              <p className="text-[10px] text-slate-400 line-clamp-1 mt-0.5">
+                {cat.description}
+              </p>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Daily Recommended Drills Grid */}
       <div className="hd-card shadow-2xs">
         <div className="hd-card-header">
           <div className="flex items-center space-x-2">
             <Brain className="w-3.5 h-3.5 text-blue-600" />
-            <span className="hd-card-title">Cognitive Wellness Drills (Adaptive Algorithm v1.0)</span>
+            <span className="hd-card-title">Featured Daily Cognitive Exercises</span>
           </div>
-          <span className="text-[10px] font-mono text-slate-500">6 Domains Configured</span>
+          <button
+            onClick={() => onSelectSubView('categories')}
+            className="text-[11px] font-bold text-blue-600 hover:text-blue-700 cursor-pointer"
+          >
+            View all {games.length} games →
+          </button>
         </div>
 
         <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-[#F8FAFC]">
-          {games.map((game) => {
-            const meta = GAME_META[game.gameId as keyof typeof GAME_META] || GAME_META.memory_training;
-            const Icon = meta.icon;
+          {games.slice(0, 6).map((game) => {
             const difficultyLevel = patient.currentDifficulty?.[game.gameId] || 3;
+            const catMeta = CATEGORIES_METADATA[game.category];
 
             return (
               <div
                 key={game.gameId}
-                className="bg-white border border-slate-200 hover:border-blue-500 rounded-xs p-3.5 flex flex-col justify-between transition-all group shadow-2xs"
+                className="bg-white border border-slate-200 hover:border-blue-500 rounded-xl p-3.5 flex flex-col justify-between transition-all group shadow-2xs"
               >
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center space-x-1.5">
-                      <div className="p-1.5 rounded-xs bg-slate-100 text-slate-800 border border-slate-200 group-hover:bg-blue-50 group-hover:text-blue-700 transition-colors">
-                        <Icon className="w-4 h-4" />
+                    <div className="flex items-center space-x-2">
+                      <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 border border-slate-200 group-hover:bg-blue-50 group-hover:border-blue-300 flex items-center justify-center text-lg transition-colors">
+                        {game.icon}
                       </div>
-                      <span className="font-mono text-[10px] text-slate-400 font-bold">{meta.code}</span>
+                      <span className="font-mono text-[10px] text-slate-400 font-bold uppercase">{game.domain}</span>
                     </div>
 
-                    <span className="px-1.5 py-0.5 rounded-xs bg-slate-100 text-slate-700 font-mono text-[10px] font-bold border border-slate-200">
+                    <span className="px-1.5 py-0.5 rounded-md bg-slate-100 text-slate-700 font-mono text-[10px] font-bold border border-slate-200">
                       LVL {difficultyLevel}
                     </span>
                   </div>
 
                   <span className="hd-badge hd-badge-blue mb-1">
-                    {meta.tag}
+                    {catMeta?.name || game.category}
                   </span>
 
                   <h3 className="font-bold text-xs sm:text-sm text-slate-900 mt-1 group-hover:text-blue-600 transition-colors">
@@ -261,12 +275,12 @@ export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
 
                 <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
                   <span className="font-mono text-[10px] text-slate-400">
-                    EST: {game.targetTimeSeconds}s
+                    ⏱ {game.targetTimeSeconds}s
                   </span>
 
                   <button
                     onClick={() => onLaunchGame(game.gameId)}
-                    className="flex items-center space-x-1 px-2.5 py-1 bg-slate-900 group-hover:bg-blue-600 text-white rounded-xs text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                    className="flex items-center space-x-1 px-3 py-1.5 bg-slate-900 group-hover:bg-blue-600 text-white rounded-md text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
                   >
                     <Play className="w-2.5 h-2.5 fill-current" />
                     <span>Launch</span>

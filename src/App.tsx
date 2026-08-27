@@ -26,8 +26,9 @@ import { GameContainer } from './components/GameContainer';
 import { AICaretakerModal } from './components/AICaretakerModal';
 import { LoginPage } from './components/LoginPage';
 import { ProfileView } from './components/ProfileView';
+import { CategoriesView } from './components/CategoriesView';
 import { 
-  Brain, Bell, Camera, Trophy
+  Brain, Bell, Camera, Trophy, Grid, Layers
 } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 
@@ -38,7 +39,7 @@ export default function App() {
   // Navigation & Lifecycle Flow State matching flowchart
   const [flowNode, setFlowNode] = useState<FlowNodeId>('AUTH');
   const [activeTab, setActiveTab] = useState<'patient' | 'family' | 'nurse' | 'admin' | 'profile'>('patient');
-  const [patientSubView, setPatientSubView] = useState<'games' | 'reminders' | 'memories' | 'milestones'>('games');
+  const [patientSubView, setPatientSubView] = useState<'games' | 'categories' | 'reminders' | 'memories' | 'milestones'>('games');
   
   const [patient, setPatient] = useState<PatientProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
@@ -422,22 +423,34 @@ export default function App() {
         {activeTab === 'patient' && flowNode === 'USER_DASHBOARD' && patient && (
           <div className="space-y-4">
             {/* Sub-navigation Tabs */}
-            <div className="flex items-center space-x-1.5 border-b border-slate-200 pb-3">
+            <div className="flex items-center space-x-1.5 border-b border-slate-200 pb-3 overflow-x-auto">
               <button
                 onClick={() => setPatientSubView('games')}
-                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
                   patientSubView === 'games'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
                 }`}
               >
                 <Brain className="w-3.5 h-3.5" />
-                <span>Cognitive Drills</span>
+                <span>Daily Overview</span>
+              </button>
+
+              <button
+                onClick={() => setPatientSubView('categories')}
+                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
+                  patientSubView === 'categories'
+                    ? 'bg-blue-600 text-white shadow-sm'
+                    : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
+                }`}
+              >
+                <Grid className="w-3.5 h-3.5 text-indigo-500" />
+                <span>36 Games by Category</span>
               </button>
 
               <button
                 onClick={() => setPatientSubView('reminders')}
-                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
                   patientSubView === 'reminders'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
@@ -449,7 +462,7 @@ export default function App() {
 
               <button
                 onClick={() => setPatientSubView('memories')}
-                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
                   patientSubView === 'memories'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
@@ -464,7 +477,7 @@ export default function App() {
                   setPatientSubView('milestones');
                   setFlowNode('MILESTONE');
                 }}
-                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                className={`flex items-center space-x-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all shrink-0 cursor-pointer ${
                   patientSubView === 'milestones'
                     ? 'bg-blue-600 text-white shadow-sm'
                     : 'bg-white text-slate-700 hover:bg-slate-100 border border-slate-200'
@@ -482,6 +495,13 @@ export default function App() {
                 onLaunchGame={handleLaunchGame}
                 onOpenAICaretaker={() => setIsAICaretakerOpen(true)}
                 onSelectSubView={setPatientSubView}
+              />
+            )}
+
+            {patientSubView === 'categories' && (
+              <CategoriesView
+                patient={patient}
+                onLaunchGame={handleLaunchGame}
               />
             )}
 

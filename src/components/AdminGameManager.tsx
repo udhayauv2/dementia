@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { GameDefinition, CognitiveDomain } from '../types';
+import { GameDefinition, CognitiveDomain, CognitiveCategory } from '../types';
 import { api } from '../services/api';
 import { gameRegistry, GameModule } from '../games/GameRegistry';
 import { MemoryTrainingGame } from '../games/MemoryTrainingGame';
@@ -117,15 +117,30 @@ export const AdminGameManager: React.FC<AdminGameManagerProps> = ({
       // Register dynamically into in-memory Game Registry so patient can play it immediately
       // Using appropriate cognitive engine based on domain
       let engineComponent = MemoryTrainingGame;
-      if (formData.domain === 'response_time') engineComponent = TouchSequenceGame;
-      else if (formData.domain === 'attention') engineComponent = ConcentrationGame;
-      else if (formData.domain === 'logic') engineComponent = IconIdentificationGame;
+      let category: CognitiveCategory = 'MEMORY_RECALL';
+      let icon = '🧠';
+
+      if (formData.domain === 'response_time') {
+        engineComponent = TouchSequenceGame;
+        category = 'SEQUENCE_ORDERING';
+        icon = '⚡';
+      } else if (formData.domain === 'attention') {
+        engineComponent = ConcentrationGame;
+        category = 'ATTENTION_OBSERVATION';
+        icon = '🎯';
+      } else if (formData.domain === 'logic') {
+        engineComponent = IconIdentificationGame;
+        category = 'ASSOCIATION_RECOGNITION';
+        icon = '💡';
+      }
 
       gameRegistry.registerGame({
         gameId: payload.id!,
+        category,
         domain: payload.domain!,
         title: payload.title!,
         description: payload.description!,
+        icon,
         targetTimeSeconds: payload.targetTimeSeconds!,
         component: engineComponent,
       });
