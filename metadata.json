@@ -1,0 +1,7 @@
+{
+  "name": "MIRA - Cognitive Gaming & Memory Assistance Platform",
+  "description": "AI-Based Cognitive Gaming & Memory Assistance Platform featuring adaptive cognitive drills, AI Caretaker companion, strict role isolation for patients, linked families, clinicians, and system administration.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+

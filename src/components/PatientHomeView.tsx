@@ -1,0 +1,187 @@
+import React from 'react';
+import { PatientProfile } from '../types';
+import { gameRegistry } from '../games/GameRegistry';
+import { 
+  Brain, Sparkles, Trophy, Bell, Camera, 
+  Play, Flame, Heart, Zap, Target, Eye, Layers, ArrowRight
+} from 'lucide-react';
+
+interface PatientHomeViewProps {
+  patient: PatientProfile;
+  onLaunchGame: (gameId: string) => void;
+  onOpenAICaretaker: () => void;
+  onSelectSubView: (view: 'games' | 'reminders' | 'memories' | 'milestones') => void;
+}
+
+const GAME_META = {
+  memory_training: {
+    icon: Brain,
+    tag: 'Memory & Recall',
+    code: 'DOM_MEM_01',
+  },
+  touch_sequence: {
+    icon: Zap,
+    tag: 'Response Time & Sound',
+    code: 'DOM_REA_02',
+  },
+  concentration: {
+    icon: Target,
+    tag: 'Attention & Focus',
+    code: 'DOM_ATT_03',
+  },
+  icon_identification: {
+    icon: Heart,
+    tag: 'Daily Items & Naming',
+    code: 'DOM_LAN_04',
+  },
+  graph_interpretation: {
+    icon: Layers,
+    tag: 'Trail Making Test',
+    code: 'DOM_VIS_05',
+  },
+  vision_adaptation: {
+    icon: Eye,
+    tag: 'Visual Search',
+    code: 'DOM_SPA_06',
+  },
+};
+
+export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
+  patient,
+  onLaunchGame,
+  onOpenAICaretaker,
+  onSelectSubView,
+}) => {
+  const games = gameRegistry.getAllGames();
+  const firstName = patient.fullName ? patient.fullName.split(' ')[0] : 'Arthur';
+
+  return (
+    <div className="w-full space-y-4">
+      {/* High Density Patient Summary Card */}
+      <div className="hd-card shadow-2xs">
+        <div className="hd-card-header">
+          <div className="flex items-center space-x-2">
+            <span className="hd-card-title">Patient Session // Morning Wellness Protocol</span>
+            <span className="hd-badge hd-badge-emerald">Telemetry Active</span>
+          </div>
+          <span className="font-mono text-[10px] text-slate-500 font-bold">PID: {(patient.id || '').toUpperCase()}</span>
+        </div>
+
+        <div className="p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white">
+          <div className="space-y-1">
+            <div className="flex items-center space-x-2">
+              <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                Good morning, {firstName}
+              </h1>
+              <span className="text-xs text-slate-400 font-mono">({patient.age}y / {patient.diagnosis || patient.dementiaStage || 'MCI'})</span>
+            </div>
+            <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
+              Target daily routine initialized. Unbroken <strong className="text-slate-900 font-mono">{patient.streakDays || 7}-day streak</strong> recorded. 
+              Drill difficulty automatically configured according to clinical protocol.
+            </p>
+          </div>
+
+          {/* Quick AI Caretaker Action */}
+          <div className="flex items-center space-x-2 w-full md:w-auto shrink-0">
+            <button
+              onClick={onOpenAICaretaker}
+              className="flex-1 md:flex-none flex items-center justify-center space-x-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xs text-xs font-bold uppercase tracking-wider shadow-2xs transition-colors cursor-pointer"
+            >
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <span>Voice Chat (Aria)</span>
+            </button>
+          </div>
+        </div>
+
+        {/* Dense Patient Telemetry Bar */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-200 bg-slate-50/70 text-xs divide-x divide-slate-200">
+          <div className="p-2.5 px-4">
+            <div className="hd-stat-label">Composite Score</div>
+            <div className="hd-stat-value text-blue-700">{patient.compositeScore ?? 84}/100</div>
+          </div>
+          <div className="p-2.5 px-4">
+            <div className="hd-stat-label">Consecutive Streak</div>
+            <div className="hd-stat-value text-amber-600">{patient.streakDays || 7} Days</div>
+          </div>
+          <div className="p-2.5 px-4">
+            <div className="hd-stat-label">Clinical Stability</div>
+            <div className="hd-stat-value text-emerald-700 text-sm flex items-center h-[30px] font-bold">
+              {(patient.stabilityStatus || 'Stable').toUpperCase()}
+            </div>
+          </div>
+          <div className="p-2.5 px-4">
+            <div className="hd-stat-label">Last MMSE Assessment</div>
+            <div className="hd-stat-value text-slate-800">{patient.lastMmseScore ?? 27}/30</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Recommended Cognitive Drills Grid */}
+      <div className="hd-card shadow-2xs">
+        <div className="hd-card-header">
+          <div className="flex items-center space-x-2">
+            <Brain className="w-3.5 h-3.5 text-blue-600" />
+            <span className="hd-card-title">Cognitive Wellness Drills (Adaptive Algorithm v1.0)</span>
+          </div>
+          <span className="text-[10px] font-mono text-slate-500">6 Domains Configured</span>
+        </div>
+
+        <div className="p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-[#F8FAFC]">
+          {games.map((game) => {
+            const meta = GAME_META[game.gameId as keyof typeof GAME_META] || GAME_META.memory_training;
+            const Icon = meta.icon;
+            const difficultyLevel = patient.currentDifficulty?.[game.gameId] || 3;
+
+            return (
+              <div
+                key={game.gameId}
+                className="bg-white border border-slate-200 hover:border-blue-500 rounded-xs p-3.5 flex flex-col justify-between transition-all group shadow-2xs"
+              >
+                <div>
+                  <div className="flex items-center justify-between mb-2">
+                    <div className="flex items-center space-x-1.5">
+                      <div className="p-1.5 rounded-xs bg-slate-100 text-slate-800 border border-slate-200 group-hover:bg-blue-50 group-hover:text-blue-700 transition-colors">
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <span className="font-mono text-[10px] text-slate-400 font-bold">{meta.code}</span>
+                    </div>
+
+                    <span className="px-1.5 py-0.5 rounded-xs bg-slate-100 text-slate-700 font-mono text-[10px] font-bold border border-slate-200">
+                      LVL {difficultyLevel}
+                    </span>
+                  </div>
+
+                  <span className="hd-badge hd-badge-blue mb-1">
+                    {meta.tag}
+                  </span>
+
+                  <h3 className="font-bold text-xs sm:text-sm text-slate-900 mt-1 group-hover:text-blue-600 transition-colors">
+                    {game.title}
+                  </h3>
+
+                  <p className="text-[11px] text-slate-500 mt-1 leading-relaxed line-clamp-2">
+                    {game.description}
+                  </p>
+                </div>
+
+                <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
+                  <span className="font-mono text-[10px] text-slate-400">
+                    EST: {game.targetTimeSeconds}s
+                  </span>
+
+                  <button
+                    onClick={() => onLaunchGame(game.gameId)}
+                    className="flex items-center space-x-1 px-2.5 py-1 bg-slate-900 group-hover:bg-blue-600 text-white rounded-xs text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  >
+                    <Play className="w-2.5 h-2.5 fill-current" />
+                    <span>Launch</span>
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
+};
