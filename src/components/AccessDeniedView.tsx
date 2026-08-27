@@ -96,7 +96,7 @@ export const AccessDeniedView: React.FC<AccessDeniedViewProps> = ({
               className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xs text-xs font-bold uppercase tracking-wider transition-all flex items-center space-x-2 cursor-pointer shadow-xs"
             >
               <Shield className="w-3.5 h-3.5 text-teal-400" />
-              <span>Switch to Admin Credentials (Dr. Marcus)</span>
+              <span>Switch to Admin Credentials (Krishna)</span>
             </button>
           )}
 

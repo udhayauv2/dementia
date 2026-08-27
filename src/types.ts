@@ -266,6 +266,10 @@ export interface MilestoneItem {
   category?: 'streak' | 'accuracy' | 'speed' | 'overall';
   progress?: number;
   badgeColor?: string;
+  badgeType?: 'gold' | 'emerald' | 'bronze' | 'purple' | 'blue' | 'rose';
+  percentileRank?: string; // e.g. "Top 1%", "Top 5%", "Top 10%"
+  benchmarkText?: string;  // e.g. "Outperforming 99% of cohort this week"
+  tier?: 'Master' | 'Elite' | 'Advanced' | 'Rising Star';
 }
 
 export interface GameDefinition {

@@ -331,7 +331,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <Shield className="w-3 h-3" />
                     <span>ADMIN</span>
                   </div>
-                  <div className="text-[11px] font-bold truncate mt-0.5">Dr. Vance</div>
+                  <div className="text-[11px] font-bold truncate mt-0.5">Krishna</div>
                 </button>
               </div>
             </div>

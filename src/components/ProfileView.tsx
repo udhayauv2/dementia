@@ -1,6 +1,7 @@
 import React, { useState, useRef } from 'react';
 import { User, Role, PatientProfile, DementiaStage } from '../types';
 import { api } from '../services/api';
+import { Avatar } from './Avatar';
 import { 
   User as UserIcon, Camera, Trash2, Save, X, Edit3, 
   Mail, Phone, MapPin, Hash, Building, HeartHandshake, 
@@ -190,18 +191,13 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             
             {/* Avatar with Upload Control */}
             <div className="relative group">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden border-2 border-white shadow-md bg-slate-100 flex items-center justify-center text-slate-400">
-                {avatarUrl ? (
-                  <img 
-                    src={avatarUrl} 
-                    alt={currentUser.fullName} 
-                    className="w-full h-full object-cover"
-                    referrerPolicy="no-referrer"
-                  />
-                ) : (
-                  <UserIcon className="w-12 h-12 text-slate-300" />
-                )}
-              </div>
+              <Avatar 
+                src={avatarUrl} 
+                alt={currentUser.fullName} 
+                size="xl" 
+                rounded="2xl" 
+                className="border-2 border-white shadow-md"
+              />
 
               {/* Upload Overlay Button */}
               {isEditing && (

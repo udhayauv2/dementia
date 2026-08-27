@@ -109,14 +109,14 @@ export const MemoryTrainingGame: React.FC<GameProps> = ({
             return updated;
           });
           setFlippedIndices([]);
-          setMatchedPairs(prev => {
-            const nextMatched = prev + 1;
-            if (nextMatched === pairCount) {
-              handleVictory(mistakes, flipsCount + 1);
-            }
-            return nextMatched;
-          });
           setIsProcessing(false);
+
+          const nextMatched = matchedPairs + 1;
+          setMatchedPairs(nextMatched);
+
+          if (nextMatched === pairCount) {
+            handleVictory(mistakes, flipsCount + 1);
+          }
         }, 500);
       } else {
         // MISMATCH

@@ -1,9 +1,11 @@
 import React from 'react';
 import { PatientProfile } from '../types';
 import { gameRegistry } from '../games/GameRegistry';
+import { Avatar } from './Avatar';
 import { 
   Brain, Sparkles, Trophy, Bell, Camera, 
-  Play, Flame, Heart, Zap, Target, Eye, Layers, ArrowRight
+  Play, Flame, Heart, Zap, Target, Eye, Layers, ArrowRight,
+  Award, TrendingUp, ChevronRight
 } from 'lucide-react';
 
 interface PatientHomeViewProps {
@@ -54,6 +56,7 @@ export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
 }) => {
   const games = gameRegistry.getAllGames();
   const firstName = patient.fullName ? patient.fullName.split(' ')[0] : 'Arthur';
+  const streakCount = patient.streakDays || 7;
 
   return (
     <div className="w-full space-y-4">
@@ -64,25 +67,60 @@ export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
             <span className="hd-card-title">Patient Session // Morning Wellness Protocol</span>
             <span className="hd-badge hd-badge-emerald">Telemetry Active</span>
           </div>
-          <span className="font-mono text-[10px] text-slate-500 font-bold">PID: {(patient.id || '').toUpperCase()}</span>
+          <div className="flex items-center space-x-2">
+            <span className="inline-flex items-center space-x-1 px-2 py-0.5 bg-amber-50 text-amber-900 border border-amber-300 rounded-full font-mono text-[10px] font-bold">
+              <Trophy className="w-3 h-3 text-amber-600" />
+              <span>COHORT RANK: TOP 1%</span>
+            </span>
+            <span className="font-mono text-[10px] text-slate-500 font-bold">PID: {(patient.id || '').toUpperCase()}</span>
+          </div>
         </div>
 
         <div className="p-4 sm:p-5 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 bg-white">
-          <div className="space-y-1">
-            <div className="flex items-center space-x-2">
-              <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-                Good morning, {firstName}
-              </h1>
-              <span className="text-xs text-slate-400 font-mono">({patient.age}y / {patient.diagnosis || patient.dementiaStage || 'MCI'})</span>
+          <div className="flex items-start sm:items-center space-x-3.5">
+            <div className="relative shrink-0">
+              <Avatar
+                src={patient.photoUrl}
+                alt={patient.fullName}
+                size="lg"
+                rounded="2xl"
+                className="border-2 border-amber-300 ring-2 ring-amber-100 shadow-2xs"
+              />
+              <div className="absolute -bottom-1 -right-1 bg-amber-500 text-slate-950 p-1 rounded-full border border-white shadow-xs" title="Top 1% Streak Master">
+                <Trophy className="w-3 h-3 text-white fill-white" />
+              </div>
             </div>
-            <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
-              Target daily routine initialized. Unbroken <strong className="text-slate-900 font-mono">{patient.streakDays || 7}-day streak</strong> recorded. 
-              Drill difficulty automatically configured according to clinical protocol.
-            </p>
+
+            <div className="space-y-1">
+              <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
+                  Good morning, {firstName}
+                </h1>
+                <span className="text-xs text-slate-400 font-mono">({patient.age}y / {patient.diagnosis || patient.dementiaStage || 'MCI'})</span>
+
+                {/* LinkedIn-style highlight badge */}
+                <span className="inline-flex items-center space-x-1 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-500 text-slate-950 shadow-2xs border border-amber-200">
+                  <Flame className="w-3 h-3 fill-slate-950" />
+                  <span>7-DAY STREAK MASTER • TOP 1%</span>
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 max-w-2xl leading-relaxed">
+                Target daily routine initialized. Unbroken <strong className="text-slate-900 font-mono">{streakCount}-day streak</strong> recorded. 
+                Performing in the <strong className="text-blue-700 font-bold">Top 1% of cognitive adherence</strong> across cohort participants.
+              </p>
+            </div>
           </div>
 
           {/* Quick AI Caretaker Action */}
           <div className="flex items-center space-x-2 w-full md:w-auto shrink-0">
+            <button
+              onClick={() => onSelectSubView('milestones')}
+              className="flex-1 md:flex-none flex items-center justify-center space-x-1.5 px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xs text-xs font-bold uppercase tracking-wider shadow-2xs transition-colors cursor-pointer"
+            >
+              <Trophy className="w-3.5 h-3.5 text-amber-600" />
+              <span>View Badges</span>
+            </button>
+
             <button
               onClick={onOpenAICaretaker}
               className="flex-1 md:flex-none flex items-center justify-center space-x-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-xs text-xs font-bold uppercase tracking-wider shadow-2xs transition-colors cursor-pointer"
@@ -93,25 +131,82 @@ export const PatientHomeView: React.FC<PatientHomeViewProps> = ({
           </div>
         </div>
 
+        {/* Global/Cohort Benchmark Highlight Banner */}
+        <div className="px-4 py-2 bg-gradient-to-r from-blue-900 via-indigo-950 to-slate-900 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-t border-indigo-800/80 text-xs">
+          <div className="flex items-center space-x-2">
+            <span className="p-1 rounded-full bg-amber-400 text-slate-950 font-black text-[10px] px-2 flex items-center space-x-1">
+              <TrendingUp className="w-3 h-3" />
+              <span>COMMUNITY BENCHMARK</span>
+            </span>
+            <span className="text-xs text-indigo-100">
+              You are among the <strong className="text-amber-300 font-bold">Top 1% of daily active players</strong> across 1,240+ clinic participants this week.
+            </span>
+          </div>
+
+          <button
+            onClick={() => onSelectSubView('milestones')}
+            className="flex items-center space-x-1 text-[11px] font-bold text-amber-300 hover:text-amber-200 transition-colors cursor-pointer self-end sm:self-auto shrink-0"
+          >
+            <span>See Percentile Badges</span>
+            <ChevronRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
+
         {/* Dense Patient Telemetry Bar */}
         <div className="grid grid-cols-2 sm:grid-cols-4 border-t border-slate-200 bg-slate-50/70 text-xs divide-x divide-slate-200">
           <div className="p-2.5 px-4">
             <div className="hd-stat-label">Composite Score</div>
-            <div className="hd-stat-value text-blue-700">{patient.compositeScore ?? 84}/100</div>
-          </div>
-          <div className="p-2.5 px-4">
-            <div className="hd-stat-label">Consecutive Streak</div>
-            <div className="hd-stat-value text-amber-600">{patient.streakDays || 7} Days</div>
-          </div>
-          <div className="p-2.5 px-4">
-            <div className="hd-stat-label">Clinical Stability</div>
-            <div className="hd-stat-value text-emerald-700 text-sm flex items-center h-[30px] font-bold">
-              {(patient.stabilityStatus || 'Stable').toUpperCase()}
+            <div className="flex items-baseline space-x-2">
+              <div className="hd-stat-value text-blue-700">{patient.compositeScore ?? 84}/100</div>
+              <span className="text-[10px] font-mono font-bold text-blue-700 bg-blue-100/70 px-1.5 py-0.2 rounded-xs">
+                Top 5%
+              </span>
             </div>
           </div>
+
+          {/* Visual Streak Achievement Badge Card */}
+          <div className="p-2.5 px-4 bg-amber-50/40">
+            <div className="hd-stat-label flex items-center justify-between">
+              <span>Daily Streak Badge</span>
+              <span className="text-[9px] font-mono font-black text-amber-900 bg-amber-200 px-1.5 py-0.2 rounded-xs">
+                UNLOCKED
+              </span>
+            </div>
+            <div className="flex items-center space-x-2 mt-0.5">
+              <div className="w-6 h-6 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 flex items-center justify-center text-slate-950 font-bold text-xs shadow-2xs shrink-0">
+                <Flame className="w-3.5 h-3.5 fill-slate-950" />
+              </div>
+              <div className="flex flex-col">
+                <span className="text-xs font-black text-amber-900 leading-tight">
+                  {streakCount}-Day Streak Master
+                </span>
+                <span className="text-[10px] font-mono text-amber-700">
+                  Top 1% Player This Week
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="p-2.5 px-4">
+            <div className="hd-stat-label">Clinical Stability</div>
+            <div className="flex items-center space-x-1.5 h-[30px]">
+              <span className="hd-stat-value text-emerald-700 text-sm font-bold">
+                {(patient.stabilityStatus || 'Stable').toUpperCase()}
+              </span>
+              <span className="text-[10px] font-mono text-emerald-700 bg-emerald-100 px-1.5 py-0.2 rounded-xs font-bold">
+                Tier I
+              </span>
+            </div>
+          </div>
+
           <div className="p-2.5 px-4">
             <div className="hd-stat-label">Last MMSE Assessment</div>
-            <div className="hd-stat-value text-slate-800">{patient.lastMmseScore ?? 27}/30</div>
+            <div className="flex items-baseline space-x-2">
+              <div className="hd-stat-value text-slate-800">{patient.lastMmseScore ?? 27}/30</div>
+              <span className="text-[10px] font-mono text-slate-500 font-bold">
+                Normal Range
+              </span>
+            </div>
           </div>
         </div>
       </div>

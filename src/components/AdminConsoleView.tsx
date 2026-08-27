@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { User, AuditLogItem, SystemTelemetry, Role } from '../types';
 import { api } from '../services/api';
+import { Avatar } from './Avatar';
 import { AdminGameManager } from './AdminGameManager';
 import { 
   Shield, Cpu, Server, Activity, Users, Lock, Key, 
@@ -384,10 +385,11 @@ export const AdminConsoleView: React.FC<AdminConsoleViewProps> = ({
                 {users.map((user) => (
                   <tr key={user.id} className="hover:bg-slate-50">
                     <td className="p-2.5 font-bold text-slate-900 flex items-center space-x-2">
-                      <img
-                        src={user.avatarUrl || 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80'}
+                      <Avatar
+                        src={user.avatarUrl}
                         alt={user.fullName}
-                        className="w-6 h-6 rounded-full object-cover border border-slate-300"
+                        size="xs"
+                        rounded="full"
                       />
                       <span>{user.fullName}</span>
                     </td>

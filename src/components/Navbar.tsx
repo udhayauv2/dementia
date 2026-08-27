@@ -1,5 +1,6 @@
 import React from 'react';
 import { Role, User, PatientProfile } from '../types';
+import { Avatar } from './Avatar';
 import { 
   Brain, HeartHandshake, Stethoscope, UserCircle, 
   Flame, Volume2, VolumeX, Shield, Sparkles,
@@ -67,11 +68,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               </div>
             </div>
 
-            {/* Streak indicator for Patient */}
+            {/* Streak & Percentile Badge for Patient */}
             {currentRole === 'patient' && patient && (
-              <div className="hidden sm:flex items-center space-x-1.5 font-mono text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
-                <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span>{patient.streakDays} DAY STREAK</span>
+              <div className="hidden sm:flex items-center space-x-1.5 font-sans text-[11px] font-extrabold text-amber-950 bg-gradient-to-r from-amber-50 via-amber-100 to-amber-50 px-3 py-1 rounded-full border border-amber-300 shadow-2xs">
+                <Flame className="w-3.5 h-3.5 text-amber-500 fill-amber-500 animate-pulse" />
+                <span className="font-mono text-amber-900">{patient.streakDays || 7}D</span>
+                <span className="text-amber-400 font-bold">•</span>
+                <span className="text-[10px] text-amber-900 uppercase tracking-tight">Streak Master</span>
               </div>
             )}
           </div>
@@ -182,18 +185,13 @@ export const Navbar: React.FC<NavbarProps> = ({
                   className="flex items-center space-x-2 text-left cursor-pointer group"
                   title="View / Edit Profile"
                 >
-                  <div className="w-7 h-7 rounded-lg overflow-hidden bg-slate-200 flex items-center justify-center text-slate-600 border border-slate-300 shadow-2xs group-hover:ring-2 group-hover:ring-blue-500/50 transition-all">
-                    {userAvatar ? (
-                      <img 
-                        src={userAvatar} 
-                        alt={currentUser.fullName} 
-                        className="w-full h-full object-cover"
-                        referrerPolicy="no-referrer"
-                      />
-                    ) : (
-                      <UserIcon className="w-4 h-4 text-slate-500" />
-                    )}
-                  </div>
+                  <Avatar 
+                    src={userAvatar} 
+                    alt={currentUser.fullName} 
+                    size="sm" 
+                    rounded="xl" 
+                    className="group-hover:ring-2 group-hover:ring-blue-500/50 transition-all"
+                  />
 
                   <div className="flex flex-col text-left hidden sm:block">
                     <div className="flex items-center space-x-1.5">
@@ -212,6 +210,15 @@ export const Navbar: React.FC<NavbarProps> = ({
                         {currentRole}
                       </span>
                     </div>
+
+                    {currentRole === 'patient' && (
+                      <div className="flex items-center space-x-1 mt-0.5">
+                        <span className="inline-flex items-center space-x-1 text-[9px] font-extrabold text-amber-900 bg-amber-100/90 border border-amber-300 px-1.5 py-0.2 rounded-md tracking-tight">
+                          <Trophy className="w-2.5 h-2.5 text-amber-600 shrink-0" />
+                          <span>Top 1% Streak Master</span>
+                        </span>
+                      </div>
+                    )}
                   </div>
                 </button>
 
