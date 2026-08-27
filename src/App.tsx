@@ -25,6 +25,7 @@ import { MemoriesView } from './components/MemoriesView';
 import { GameContainer } from './components/GameContainer';
 import { AICaretakerModal } from './components/AICaretakerModal';
 import { LoginPage } from './components/LoginPage';
+import { ProfileView } from './components/ProfileView';
 import { 
   Brain, Bell, Camera, Trophy
 } from 'lucide-react';
@@ -36,7 +37,7 @@ export default function App() {
   
   // Navigation & Lifecycle Flow State matching flowchart
   const [flowNode, setFlowNode] = useState<FlowNodeId>('AUTH');
-  const [activeTab, setActiveTab] = useState<'patient' | 'family' | 'nurse' | 'admin'>('patient');
+  const [activeTab, setActiveTab] = useState<'patient' | 'family' | 'nurse' | 'admin' | 'profile'>('patient');
   const [patientSubView, setPatientSubView] = useState<'games' | 'reminders' | 'memories' | 'milestones'>('games');
   
   const [patient, setPatient] = useState<PatientProfile | null>(null);
@@ -561,6 +562,20 @@ export default function App() {
               onReturnToHome={handleReturnToDashboard}
             />
           )
+        )}
+
+        {/* ======================================================== */}
+        {/* PROFILE VIEW (ALL ROLES: PATIENT, CLINICAL, FAMILY, ADMIN) */}
+        {/* ======================================================== */}
+        {activeTab === 'profile' && currentUser && (
+          <ProfileView
+            currentUser={currentUser}
+            currentRole={currentRole}
+            patient={patient}
+            onUpdateUser={(updated) => setCurrentUser(updated)}
+            onUpdatePatient={(updatedPatient) => setPatient(updatedPatient)}
+            onBackToDashboard={handleReturnToDashboard}
+          />
         )}
       </main>
 

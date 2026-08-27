@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { User, Role, DementiaStage } from '../types';
 import { api } from '../services/api';
 import { 
-  Activity, Lock, Mail, UserCheck, AlertTriangle, Key, 
-  Stethoscope, HeartHandshake, User as UserIcon, CheckCircle2, ArrowRight,
-  Sparkles, Eye, EyeOff, Phone, Shield, Brain, X
+  Activity, Lock, Mail, Stethoscope, HeartHandshake, User as UserIcon, 
+  CheckCircle2, ArrowRight, Eye, EyeOff, Phone, Shield, Brain, 
+  MapPin, Hash, Building, X, Calendar, AlertTriangle
 } from 'lucide-react';
 
 interface LoginPageProps {
@@ -21,91 +21,59 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   isModal = false,
 }) => {
   const [mode, setMode] = useState<'login' | 'register'>(initialMode);
-  const [selectedRoleTab, setSelectedRoleTab] = useState<Role>('patient');
+  const [selectedLoginRole, setSelectedLoginRole] = useState<Role>('patient');
   
   // Login fields
-  const [loginEmail, setLoginEmail] = useState('patient.arthur@gmail.com');
-  const [loginPassword, setLoginPassword] = useState('PatientPassword123!');
-  const [showPassword, setShowPassword] = useState(false);
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
 
-  // Register fields
-  const [regFullName, setRegFullName] = useState('');
-  const [regEmail, setRegEmail] = useState('');
-  const [regPassword, setRegPassword] = useState('');
-  const [regRole, setRegRole] = useState<Role>('patient');
-  const [regPhone, setRegPhone] = useState('');
-  const [regEmergencyContact, setRegEmergencyContact] = useState('');
-  const [regAge, setRegAge] = useState<number>(74);
-  const [regStage, setRegStage] = useState<DementiaStage>('Mild Cognitive Impairment');
-  const [regAssignedFamilyEmail, setRegAssignedFamilyEmail] = useState('family.daughter@gmail.com');
-  const [regAssignedClinicalEmail, setRegAssignedClinicalEmail] = useState('nurse.sarah@hospital.org');
+  // Registration role (admin cannot be registered publicly)
+  const [regRole, setRegRole] = useState<'patient' | 'nurse' | 'family'>('patient');
+  const [showRegPassword, setShowRegPassword] = useState(false);
+
+  // Patient Registration fields
+  const [patientFullName, setPatientFullName] = useState('');
+  const [patientAge, setPatientAge] = useState<number | ''>(74);
+  const [patientDisease, setPatientDisease] = useState<string>('Mild Cognitive Impairment');
+  const [patientClinicalId, setPatientClinicalId] = useState('CLN-4402');
+  const [patientFamilyId, setPatientFamilyId] = useState('FAM-8821');
+  const [patientPhone, setPatientPhone] = useState('');
+  const [patientEmail, setPatientEmail] = useState('');
+  const [patientPassword, setPatientPassword] = useState('');
+  const [patientAddress, setPatientAddress] = useState('');
+
+  // Clinical/Nurse Registration fields
+  const [clinicalFullName, setClinicalFullName] = useState('');
+  const [clinicalClinicName, setClinicalClinicName] = useState('');
+  const [clinicalClinicId, setClinicalClinicId] = useState('');
+  const [clinicalAddress, setClinicalAddress] = useState('');
+  const [clinicalPincode, setClinicalPincode] = useState('');
+  const [clinicalEmail, setClinicalEmail] = useState('');
+  const [clinicalPassword, setClinicalPassword] = useState('');
+
+  // Family Registration fields
+  const [familyName, setFamilyName] = useState('');
+  const [familyId, setFamilyId] = useState('');
+  const [familyAddress, setFamilyAddress] = useState('');
+  const [familyPincode, setFamilyPincode] = useState('');
+  const [familyEmail, setFamilyEmail] = useState('');
+  const [familyPassword, setFamilyPassword] = useState('');
 
   // Status
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Switch role template in sign in mode
-  const handleSelectRoleTab = (role: Role) => {
-    setSelectedRoleTab(role);
+  // Handle Sign In role tab selection
+  const handleSelectLoginRole = (role: Role) => {
+    setSelectedLoginRole(role);
     setErrorMsg(null);
-    if (role === 'admin') {
-      setLoginEmail('admin@mira.org');
-      setLoginPassword('AdminPassword123!');
-    } else if (role === 'nurse') {
-      setLoginEmail('nurse.sarah@hospital.org');
-      setLoginPassword('NursePassword123!');
-    } else if (role === 'family') {
-      setLoginEmail('family.daughter@gmail.com');
-      setLoginPassword('FamilyPassword123!');
-    } else {
-      setLoginEmail('patient.arthur@gmail.com');
-      setLoginPassword('PatientPassword123!');
-    }
-  };
-
-  // Direct 1-click execution for any of the 4 roles
-  const handleQuickDemo = async (demoRole: Role) => {
-    setErrorMsg(null);
-    setSuccessMsg(null);
-    let email = '';
-    let password = '';
-
-    if (demoRole === 'admin') {
-      email = 'admin@mira.org';
-      password = 'AdminPassword123!';
-    } else if (demoRole === 'nurse') {
-      email = 'nurse.sarah@hospital.org';
-      password = 'NursePassword123!';
-    } else if (demoRole === 'family') {
-      email = 'family.daughter@gmail.com';
-      password = 'FamilyPassword123!';
-    } else {
-      email = 'patient.arthur@gmail.com';
-      password = 'PatientPassword123!';
-    }
-
-    setLoginEmail(email);
-    setLoginPassword(password);
-    setSelectedRoleTab(demoRole);
-
-    try {
-      setLoading(true);
-      const res = await api.login({ email, password });
-      setSuccessMsg(`Logged in as ${res.user.fullName} (${res.user.role.toUpperCase()})`);
-      setTimeout(() => {
-        onLoginSuccess(res.user, res.token);
-      }, 300);
-    } catch (err: any) {
-      setErrorMsg(err.message || 'Authentication error');
-    } finally {
-      setLoading(false);
-    }
   };
 
   const handleLoginSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!loginEmail) {
+    if (!loginEmail.trim()) {
       setErrorMsg('Please enter your email address.');
       return;
     }
@@ -114,13 +82,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
     setSuccessMsg(null);
     try {
       setLoading(true);
-      const res = await api.login({ email: loginEmail, password: loginPassword || 'AdminPassword123!' });
-      setSuccessMsg(`Welcome, ${res.user.fullName}! Entering ${res.user.role.toUpperCase()} portal...`);
+      const res = await api.login({ email: loginEmail.trim(), password: loginPassword });
+      setSuccessMsg(`Welcome back, ${res.user.fullName}! Navigating to ${res.user.role.toUpperCase()} view...`);
       setTimeout(() => {
         onLoginSuccess(res.user, res.token);
       }, 350);
     } catch (err: any) {
-      setErrorMsg(err.message || 'Invalid credentials. Please check your email and password.');
+      setErrorMsg(err.message || 'Invalid credentials. Please verify your email and password.');
     } finally {
       setLoading(false);
     }
@@ -128,29 +96,67 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!regFullName || !regEmail) {
-      setErrorMsg('Full Name and Email are required.');
-      return;
-    }
-
     setErrorMsg(null);
     setSuccessMsg(null);
+
+    let payload: any = {};
+
+    if (regRole === 'patient') {
+      if (!patientFullName.trim() || !patientEmail.trim() || !patientPassword) {
+        setErrorMsg('Please provide Full Name, Email Address, and Password.');
+        return;
+      }
+      payload = {
+        role: 'patient',
+        fullName: patientFullName.trim(),
+        age: Number(patientAge) || 72,
+        patientAge: Number(patientAge) || 72,
+        disease: patientDisease,
+        dementiaStage: patientDisease as DementiaStage,
+        clinicalId: (patientClinicalId || 'CLN-4402').toUpperCase().trim(),
+        familyId: (patientFamilyId || 'FAM-8821').toUpperCase().trim(),
+        phoneNumber: patientPhone.trim(),
+        email: patientEmail.trim(),
+        password: patientPassword,
+        address: patientAddress.trim(),
+      };
+    } else if (regRole === 'nurse') {
+      if (!clinicalFullName.trim() || !clinicalClinicName.trim() || !clinicalClinicId.trim() || !clinicalEmail.trim() || !clinicalPassword) {
+        setErrorMsg('Please fill in Full Name/Title, Clinic Name, Clinic ID, Email, and Password.');
+        return;
+      }
+      payload = {
+        role: 'nurse',
+        fullName: clinicalFullName.trim(),
+        clinicName: clinicalClinicName.trim(),
+        clinicalId: clinicalClinicId.toUpperCase().trim(),
+        clinicId: clinicalClinicId.toUpperCase().trim(),
+        address: clinicalAddress.trim(),
+        pincode: clinicalPincode.trim(),
+        email: clinicalEmail.trim(),
+        password: clinicalPassword,
+      };
+    } else if (regRole === 'family') {
+      if (!familyName.trim() || !familyId.trim() || !familyEmail.trim() || !familyPassword) {
+        setErrorMsg('Please fill in Family Name, Family ID, Email, and Password.');
+        return;
+      }
+      payload = {
+        role: 'family',
+        fullName: familyName.trim(),
+        familyName: familyName.trim(),
+        familyId: familyId.toUpperCase().trim(),
+        address: familyAddress.trim(),
+        pincode: familyPincode.trim(),
+        email: familyEmail.trim(),
+        password: familyPassword,
+      };
+    }
+
     try {
       setLoading(true);
-      const res = await api.register({
-        fullName: regFullName,
-        email: regEmail,
-        password: regPassword || 'CognitivePass123!',
-        role: regRole,
-        phoneNumber: regPhone,
-        emergencyContact: regEmergencyContact,
-        patientAge: regAge,
-        dementiaStage: regStage,
-        assignedFamilyEmail: regRole === 'patient' ? regAssignedFamilyEmail : undefined,
-        assignedClinicalEmail: regRole === 'patient' ? regAssignedClinicalEmail : undefined,
-      });
-
-      setSuccessMsg(`Account created for ${res.user.fullName}! Entering ${res.user.role.toUpperCase()} view...`);
+      const res = await api.register(payload);
+      setSuccessMsg(`Registration successful for ${res.user.fullName}! Entering ${res.user.role.toUpperCase()} dashboard...`);
       setTimeout(() => {
         onLoginSuccess(res.user, res.token);
       }, 400);
@@ -163,31 +169,31 @@ export const LoginPage: React.FC<LoginPageProps> = ({
 
   const containerClasses = isModal
     ? 'fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto'
-    : 'min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 select-none';
+    : 'min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-4 sm:p-6 lg:p-8 select-none py-10';
 
   return (
-    <div id="mira-auth-start-page" className={containerClasses}>
+    <div id="mira-auth-root" className={containerClasses}>
       
-      {/* Centered Top Branding */}
-      <div className="w-full max-w-[480px] flex flex-col items-center text-center mb-5">
-        {/* Sky-Blue Pulse Icon Badge */}
-        <div className="w-13 h-13 rounded-2xl bg-[#0284C7] flex items-center justify-center text-white shadow-lg shadow-sky-500/25 transition-transform hover:scale-105 duration-200">
-          <Activity className="w-6 h-6 stroke-[2.5]" />
+      {/* Centered Top Branding Header (MIRA Design Aligned) */}
+      <div className="w-full max-w-[500px] flex flex-col items-center text-center mb-6">
+        {/* Blue Rounded Icon Badge with Pulse Glyphs */}
+        <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-lg shadow-blue-500/25 transition-transform hover:scale-105 duration-200">
+          <Activity className="w-7 h-7 stroke-[2.5]" />
         </div>
 
-        {/* Title: MIRA */}
-        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 mt-3 font-sans">
+        {/* Stylized Title: MIRA */}
+        <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 mt-3 font-sans">
           MIRA
         </h1>
 
         {/* Subtitle */}
-        <p className="text-xs sm:text-sm font-medium text-slate-500 mt-1 max-w-sm">
+        <p className="text-xs sm:text-sm font-medium text-slate-500 mt-1 max-w-md">
           AI-Based Cognitive Gaming & Memory Assistance Platform
         </p>
       </div>
 
       {/* Floating White Authentication Card */}
-      <div className="w-full max-w-[480px] bg-white border border-slate-200/90 shadow-xl shadow-slate-200/70 rounded-3xl p-5 sm:p-7 relative transition-all">
+      <div className="w-full max-w-[500px] bg-white border border-slate-200/90 shadow-xl shadow-slate-200/70 rounded-3xl p-5 sm:p-7 relative transition-all">
         
         {onCancel && isModal && (
           <button
@@ -199,34 +205,34 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </button>
         )}
 
-        {/* Card Mode Toggle */}
+        {/* Card Mode Toggle: Sign In / Register Tabs */}
         <div className="flex items-center justify-between border-b border-slate-100 pb-4 mb-4">
           <div>
             <h2 className="text-lg sm:text-xl font-bold text-slate-900 tracking-tight">
-              {mode === 'login' ? 'Sign In & Select Role' : 'Create New Account'}
+              {mode === 'login' ? 'Sign In' : 'Create Account'}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
               {mode === 'login' 
-                ? 'Sign in to access your designated portal' 
-                : 'Select your role to register into MIRA'}
+                ? 'Sign in to access your designated role portal' 
+                : 'Register with role-specific credentials'}
             </p>
           </div>
 
-          <div className="flex bg-slate-100 p-0.5 rounded-xl text-xs font-bold">
+          <div className="flex bg-slate-100 p-1 rounded-xl text-xs font-bold">
             <button
               type="button"
-              onClick={() => { setMode('login'); setErrorMsg(null); }}
+              onClick={() => { setMode('login'); setErrorMsg(null); setSuccessMsg(null); }}
               className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                mode === 'login' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+                mode === 'login' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               Sign In
             </button>
             <button
               type="button"
-              onClick={() => { setMode('register'); setErrorMsg(null); }}
+              onClick={() => { setMode('register'); setErrorMsg(null); setSuccessMsg(null); }}
               className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer ${
-                mode === 'register' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-500 hover:text-slate-900'
+                mode === 'register' ? 'bg-white text-blue-700 shadow-xs' : 'text-slate-500 hover:text-slate-900'
               }`}
             >
               Register
@@ -234,7 +240,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
         </div>
 
-        {/* Status Alerts */}
+        {/* Status Messages */}
         {errorMsg && (
           <div className="mb-4 p-3 bg-rose-50 border border-rose-200 rounded-xl flex items-start space-x-2.5 text-rose-900 text-xs animate-in fade-in">
             <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
@@ -249,38 +255,40 @@ export const LoginPage: React.FC<LoginPageProps> = ({
           </div>
         )}
 
-        {/* SIGN IN VIEW */}
+        {/* ======================================================== */}
+        {/* MODE 1: SIGN IN                                          */}
+        {/* ======================================================== */}
         {mode === 'login' ? (
           <div>
-            {/* Quick Role Destination Tabs */}
+            {/* Quick Role Selection Buttons */}
             <div className="mb-4">
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
-                Target Role / Destination
+                Target Role
               </label>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                {/* 1. User / Patient */}
+                {/* 1. Patient */}
                 <button
                   type="button"
-                  onClick={() => handleSelectRoleTab('patient')}
+                  onClick={() => handleSelectLoginRole('patient')}
                   className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col ${
-                    selectedRoleTab === 'patient'
-                      ? 'bg-sky-50 border-sky-500 ring-1 ring-sky-500 text-sky-950'
+                    selectedLoginRole === 'patient'
+                      ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500 text-blue-950'
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
                 >
-                  <div className="flex items-center space-x-1 text-[#0284C7] font-bold text-[10px]">
+                  <div className="flex items-center space-x-1 text-blue-600 font-bold text-[10px]">
                     <Brain className="w-3 h-3" />
-                    <span>USER</span>
+                    <span>PATIENT</span>
                   </div>
-                  <div className="text-[11px] font-bold truncate mt-0.5">Patient</div>
+                  <div className="text-[11px] font-bold truncate mt-0.5">Arthur</div>
                 </button>
 
                 {/* 2. Clinical */}
                 <button
                   type="button"
-                  onClick={() => handleSelectRoleTab('nurse')}
+                  onClick={() => handleSelectLoginRole('nurse')}
                   className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col ${
-                    selectedRoleTab === 'nurse'
+                    selectedLoginRole === 'nurse'
                       ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500 text-emerald-950'
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
@@ -289,15 +297,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <Stethoscope className="w-3 h-3" />
                     <span>CLINICAL</span>
                   </div>
-                  <div className="text-[11px] font-bold truncate mt-0.5">Nurse / MD</div>
+                  <div className="text-[11px] font-bold truncate mt-0.5">Sarah RN</div>
                 </button>
 
                 {/* 3. Family */}
                 <button
                   type="button"
-                  onClick={() => handleSelectRoleTab('family')}
+                  onClick={() => handleSelectLoginRole('family')}
                   className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col ${
-                    selectedRoleTab === 'family'
+                    selectedLoginRole === 'family'
                       ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500 text-indigo-950'
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
@@ -306,15 +314,15 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <HeartHandshake className="w-3 h-3" />
                     <span>FAMILY</span>
                   </div>
-                  <div className="text-[11px] font-bold truncate mt-0.5">Caregiver</div>
+                  <div className="text-[11px] font-bold truncate mt-0.5">Eleanor P.</div>
                 </button>
 
                 {/* 4. Admin */}
                 <button
                   type="button"
-                  onClick={() => handleSelectRoleTab('admin')}
+                  onClick={() => handleSelectLoginRole('admin')}
                   className={`p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col ${
-                    selectedRoleTab === 'admin'
+                    selectedLoginRole === 'admin'
                       ? 'bg-slate-900 border-slate-900 text-white'
                       : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
                   }`}
@@ -323,12 +331,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <Shield className="w-3 h-3" />
                     <span>ADMIN</span>
                   </div>
-                  <div className="text-[11px] font-bold truncate mt-0.5">Console</div>
+                  <div className="text-[11px] font-bold truncate mt-0.5">Dr. Vance</div>
                 </button>
               </div>
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-3.5">
+              {/* Email input */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Email Address
@@ -343,11 +352,12 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     value={loginEmail}
                     onChange={(e) => setLoginEmail(e.target.value)}
                     placeholder="email@mira.org"
-                    className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] transition-all"
+                    className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all"
                   />
                 </div>
               </div>
 
+              {/* Password input with eye toggle */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
                   Password
@@ -357,262 +367,588 @@ export const LoginPage: React.FC<LoginPageProps> = ({
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
-                    type={showPassword ? 'text' : 'password'}
+                    type={showLoginPassword ? 'text' : 'password'}
                     value={loginPassword}
                     onChange={(e) => setLoginPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] transition-all font-mono"
+                    className="w-full pl-10 pr-10 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 transition-all font-mono"
                   />
                   <button
                     type="button"
-                    onClick={() => setShowPassword(!showPassword)}
+                    onClick={() => setShowLoginPassword(!showLoginPassword)}
                     className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
-                    title={showPassword ? 'Hide password' : 'Show password'}
+                    title={showLoginPassword ? 'Hide password' : 'Show password'}
                   >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    {showLoginPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
               </div>
 
-              {/* Action Button: Sign In */}
+              {/* Solid Blue Action Button */}
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#0274af] text-white rounded-xl text-sm font-bold shadow-md shadow-sky-600/20 hover:shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer mt-4"
+                className="w-full py-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-600/20 hover:shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer mt-4"
               >
                 {loading ? (
                   <span>Signing In...</span>
                 ) : (
                   <>
-                    <span>Enter as {selectedRoleTab.toUpperCase()}</span>
-                    <ArrowRight className="w-4 h-4" />
+                    <span>Sign In →</span>
                   </>
                 )}
               </button>
             </form>
           </div>
         ) : (
-          /* CREATE ACCOUNT VIEW */
-          <form onSubmit={handleRegisterSubmit} className="space-y-3">
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Full Name *
+          /* ======================================================== */
+          /* MODE 2: ROLE-SPECIFIC REGISTRATION FORM                  */
+          /* ======================================================== */
+          <div>
+            {/* Registration Role Selector */}
+            <div className="mb-4">
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">
+                Select Registration Role
               </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <UserIcon className="w-4 h-4" />
-                </div>
-                <input
-                  type="text"
-                  required
-                  value={regFullName}
-                  onChange={(e) => setRegFullName(e.target.value)}
-                  placeholder="e.g. Arthur Pendelton"
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7]"
-                />
+              <div className="grid grid-cols-3 gap-1.5">
+                {/* Patient Role */}
+                <button
+                  type="button"
+                  onClick={() => { setRegRole('patient'); setErrorMsg(null); }}
+                  className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center ${
+                    regRole === 'patient'
+                      ? 'bg-blue-50 border-blue-500 ring-1 ring-blue-500 text-blue-900 font-bold'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Brain className="w-4 h-4 text-blue-600 mb-1" />
+                  <span className="text-xs">Patient</span>
+                </button>
+
+                {/* Clinical / Nurse Role */}
+                <button
+                  type="button"
+                  onClick={() => { setRegRole('nurse'); setErrorMsg(null); }}
+                  className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center ${
+                    regRole === 'nurse'
+                      ? 'bg-emerald-50 border-emerald-500 ring-1 ring-emerald-500 text-emerald-900 font-bold'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <Stethoscope className="w-4 h-4 text-emerald-600 mb-1" />
+                  <span className="text-xs">Clinical / Nurse</span>
+                </button>
+
+                {/* Family Role */}
+                <button
+                  type="button"
+                  onClick={() => { setRegRole('family'); setErrorMsg(null); }}
+                  className={`p-2.5 rounded-xl border text-center transition-all cursor-pointer flex flex-col items-center ${
+                    regRole === 'family'
+                      ? 'bg-indigo-50 border-indigo-500 ring-1 ring-indigo-500 text-indigo-900 font-bold'
+                      : 'bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100'
+                  }`}
+                >
+                  <HeartHandshake className="w-4 h-4 text-indigo-600 mb-1" />
+                  <span className="text-xs">Family</span>
+                </button>
               </div>
+              <p className="text-[10px] text-slate-400 mt-1.5 italic">
+                * Note: Administrator accounts cannot be registered publicly.
+              </p>
             </div>
 
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Email Address *
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <input
-                  type="email"
-                  required
-                  value={regEmail}
-                  onChange={(e) => setRegEmail(e.target.value)}
-                  placeholder="e.g. patient.arthur@gmail.com"
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7]"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Password *
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <input
-                  type="password"
-                  required
-                  value={regPassword}
-                  onChange={(e) => setRegPassword(e.target.value)}
-                  placeholder="Create password"
-                  className="w-full pl-10 pr-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] font-mono"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Account Role *
-              </label>
-              <select
-                value={regRole}
-                onChange={(e) => setRegRole(e.target.value as Role)}
-                className="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-sky-500/20 focus:border-[#0284C7] cursor-pointer"
-              >
-                <option value="patient">User / Patient (Cognitive Drills & Companion)</option>
-                <option value="nurse">Clinical / Nurse (Triage Queue & Observations)</option>
-                <option value="family">Family Member (Caregiver Longitudinal Portal)</option>
-              </select>
-            </div>
-
-            {/* Targeted Patient Registration Linkage */}
-            {regRole === 'patient' && (
-              <div className="p-3 bg-sky-50/70 border border-sky-200/80 rounded-xl space-y-2 text-xs">
-                <div className="font-bold text-sky-950 flex items-center space-x-1.5">
-                  <Brain className="w-3.5 h-3.5 text-sky-600" />
-                  <span>Patient Configuration</span>
-                </div>
-                
-                <div className="grid grid-cols-2 gap-2">
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase text-sky-900 mb-0.5">Age</label>
-                    <input
-                      type="number"
-                      value={regAge}
-                      onChange={(e) => setRegAge(Number(e.target.value))}
-                      className="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs font-medium text-slate-900"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] font-bold uppercase text-sky-900 mb-0.5">Stage</label>
-                    <select
-                      value={regStage}
-                      onChange={(e) => setRegStage(e.target.value as DementiaStage)}
-                      className="w-full px-2 py-1.5 bg-white border border-sky-200 rounded-lg text-[11px] font-medium text-slate-900"
-                    >
-                      <option value="Mild Cognitive Impairment">Mild Impairment</option>
-                      <option value="Normal / Mild Age Forgetfulness">Normal Forgetfulness</option>
-                      <option value="Early Stage Dementia">Early Stage</option>
-                      <option value="Moderate Dementia">Moderate</option>
-                    </select>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase text-sky-900 mb-0.5">Linked Family Email</label>
-                  <input
-                    type="email"
-                    value={regAssignedFamilyEmail}
-                    onChange={(e) => setRegAssignedFamilyEmail(e.target.value)}
-                    placeholder="family.daughter@gmail.com"
-                    className="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs text-slate-900"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[10px] font-bold uppercase text-sky-900 mb-0.5">Linked Clinician Email</label>
-                  <input
-                    type="email"
-                    value={regAssignedClinicalEmail}
-                    onChange={(e) => setRegAssignedClinicalEmail(e.target.value)}
-                    placeholder="nurse.sarah@hospital.org"
-                    className="w-full px-2.5 py-1.5 bg-white border border-sky-200 rounded-lg text-xs text-slate-900"
-                  />
-                </div>
-              </div>
-            )}
-
-            {/* Action Button: Register */}
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full py-3 bg-[#0284C7] hover:bg-[#0369A1] active:bg-[#0274af] text-white rounded-xl text-sm font-bold shadow-md shadow-sky-600/20 hover:shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer mt-3"
-            >
-              {loading ? (
-                <span>Creating Account...</span>
-              ) : (
+            <form onSubmit={handleRegisterSubmit} className="space-y-3">
+              
+              {/* ---------------------------------------------------- */}
+              {/* A. PATIENT REGISTRATION FIELDS                       */}
+              {/* ---------------------------------------------------- */}
+              {regRole === 'patient' && (
                 <>
-                  <span>Create Account & Enter</span>
-                  <ArrowRight className="w-4 h-4" />
+                  {/* Full Name */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Full Name *
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <UserIcon className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type="text"
+                        required
+                        value={patientFullName}
+                        onChange={(e) => setPatientFullName(e.target.value)}
+                        placeholder="e.g. Arthur Pendelton"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Age & Condition / Disease Grid */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Age *
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <Calendar className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="number"
+                          required
+                          min={40}
+                          max={110}
+                          value={patientAge}
+                          onChange={(e) => setPatientAge(e.target.value === '' ? '' : Number(e.target.value))}
+                          placeholder="74"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Disease / Condition *
+                      </label>
+                      <select
+                        value={patientDisease}
+                        onChange={(e) => setPatientDisease(e.target.value)}
+                        className="w-full px-2.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                      >
+                        <option value="Mild Cognitive Impairment">Mild Cognitive Impairment</option>
+                        <option value="Early Stage Dementia">Early Stage Dementia</option>
+                        <option value="Normal / Mild Age Forgetfulness">Normal Forgetfulness</option>
+                        <option value="Moderate Dementia">Moderate Dementia</option>
+                        <option value="Vascular Dementia">Vascular Dementia</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Clinical ID & Family ID Linkage Grid */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Clinical ID *
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <Hash className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="text"
+                          required
+                          value={patientClinicalId}
+                          onChange={(e) => setPatientClinicalId(e.target.value)}
+                          placeholder="e.g. CLN-4402"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 uppercase font-mono placeholder:normal-case placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Family ID *
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <Hash className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="text"
+                          required
+                          value={patientFamilyId}
+                          onChange={(e) => setPatientFamilyId(e.target.value)}
+                          placeholder="e.g. FAM-8821"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 uppercase font-mono placeholder:normal-case placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Phone Number */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Phone Number
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Phone className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type="tel"
+                        value={patientPhone}
+                        onChange={(e) => setPatientPhone(e.target.value)}
+                        placeholder="+91 98765 43211"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Email Address */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Email Address *
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Mail className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type="email"
+                        required
+                        value={patientEmail}
+                        onChange={(e) => setPatientEmail(e.target.value)}
+                        placeholder="patient.arthur@gmail.com"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Password */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Password *
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Lock className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type={showRegPassword ? 'text' : 'password'}
+                        required
+                        value={patientPassword}
+                        onChange={(e) => setPatientPassword(e.target.value)}
+                        placeholder="Create a secure password"
+                        className="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600 font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRegPassword(!showRegPassword)}
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                      >
+                        {showRegPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Address */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Address
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <MapPin className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type="text"
+                        value={patientAddress}
+                        onChange={(e) => setPatientAddress(e.target.value)}
+                        placeholder="42 Elmwood Grove, Greenfield Suburb"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-600"
+                      />
+                    </div>
+                  </div>
                 </>
               )}
-            </button>
-          </form>
+
+              {/* ---------------------------------------------------- */}
+              {/* B. CLINICAL / NURSE REGISTRATION FIELDS              */}
+              {/* ---------------------------------------------------- */}
+              {regRole === 'nurse' && (
+                <>
+                  {/* Full Name / Title */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Full Name / Title *
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <UserIcon className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type="text"
+                        required
+                        value={clinicalFullName}
+                        onChange={(e) => setClinicalFullName(e.target.value)}
+                        placeholder="e.g. Dr. Sarah Jenkins, RN"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Clinic Name & Clinic ID */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Clinic Name *
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <Building className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="text"
+                          required
+                          value={clinicalClinicName}
+                          onChange={(e) => setClinicalClinicName(e.target.value)}
+                          placeholder="e.g. St. Jude Clinic"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Clinic ID *
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <Hash className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="text"
+                          required
+                          value={clinicalClinicId}
+                          onChange={(e) => setClinicalClinicId(e.target.value)}
+                          placeholder="e.g. CLN-4402"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 uppercase font-mono placeholder:normal-case placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Address & Pincode */}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="col-span-2">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Address
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <MapPin className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="text"
+                          value={clinicalAddress}
+                          onChange={(e) => setClinicalAddress(e.target.value)}
+                          placeholder="Suite 400, Pavilion"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Pincode
+                      </label>
+                      <input
+                        type="text"
+                        value={clinicalPincode}
+                        onChange={(e) => setClinicalPincode(e.target.value)}
+                        placeholder="600028"
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Email Address */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Email Address *
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Mail className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type="email"
+                        required
+                        value={clinicalEmail}
+                        onChange={(e) => setClinicalEmail(e.target.value)}
+                        placeholder="nurse.sarah@hospital.org"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Password */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Password *
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Lock className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type={showRegPassword ? 'text' : 'password'}
+                        required
+                        value={clinicalPassword}
+                        onChange={(e) => setClinicalPassword(e.target.value)}
+                        placeholder="Create clinical password"
+                        className="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-600 font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRegPassword(!showRegPassword)}
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                      >
+                        {showRegPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* ---------------------------------------------------- */}
+              {/* C. FAMILY REGISTRATION FIELDS                        */}
+              {/* ---------------------------------------------------- */}
+              {regRole === 'family' && (
+                <>
+                  {/* Family Name & Family ID */}
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Family Name *
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <HeartHandshake className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="text"
+                          required
+                          value={familyName}
+                          onChange={(e) => setFamilyName(e.target.value)}
+                          placeholder="e.g. Pendelton Family"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Family ID *
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <Hash className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="text"
+                          required
+                          value={familyId}
+                          onChange={(e) => setFamilyId(e.target.value)}
+                          placeholder="e.g. FAM-8821"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 uppercase font-mono placeholder:normal-case placeholder:font-sans focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* Address & Pincode */}
+                  <div className="grid grid-cols-3 gap-2.5">
+                    <div className="col-span-2">
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Address
+                      </label>
+                      <div className="relative">
+                        <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                          <MapPin className="w-3.5 h-3.5" />
+                        </div>
+                        <input
+                          type="text"
+                          value={familyAddress}
+                          onChange={(e) => setFamilyAddress(e.target.value)}
+                          placeholder="42 Elmwood Grove"
+                          className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                        />
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        Pincode
+                      </label>
+                      <input
+                        type="text"
+                        value={familyPincode}
+                        onChange={(e) => setFamilyPincode(e.target.value)}
+                        placeholder="600041"
+                        className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Email Address */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Email Address *
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Mail className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type="email"
+                        required
+                        value={familyEmail}
+                        onChange={(e) => setFamilyEmail(e.target.value)}
+                        placeholder="family.daughter@gmail.com"
+                        className="w-full pl-9 pr-3 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600"
+                      />
+                    </div>
+                  </div>
+
+                  {/* Password */}
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      Password *
+                    </label>
+                    <div className="relative">
+                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                        <Lock className="w-3.5 h-3.5" />
+                      </div>
+                      <input
+                        type={showRegPassword ? 'text' : 'password'}
+                        required
+                        value={familyPassword}
+                        onChange={(e) => setFamilyPassword(e.target.value)}
+                        placeholder="Create caregiver password"
+                        className="w-full pl-9 pr-9 py-2 bg-white border border-slate-200 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-600 font-mono"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowRegPassword(!showRegPassword)}
+                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 cursor-pointer"
+                      >
+                        {showRegPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      </button>
+                    </div>
+                  </div>
+                </>
+              )}
+
+              {/* Submit Registration Button */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full py-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-sm font-bold shadow-md shadow-blue-600/20 hover:shadow-lg transition-all flex items-center justify-center space-x-2 disabled:opacity-50 cursor-pointer mt-4"
+              >
+                {loading ? (
+                  <span>Registering Account...</span>
+                ) : (
+                  <>
+                    <span>Create {regRole.toUpperCase()} Account →</span>
+                  </>
+                )}
+              </button>
+            </form>
+          </div>
         )}
-      </div>
-
-      {/* Direct One-Click Role Selector Dock below the card */}
-      <div className="w-full max-w-[480px] mt-4 bg-white/80 backdrop-blur-xs border border-slate-200/80 rounded-2xl p-3 shadow-xs">
-        <div className="flex items-center justify-between mb-2 px-1">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center space-x-1">
-            <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-            <span>Instant Role Entrance</span>
-          </span>
-          <span className="text-[10px] text-slate-400 font-mono">1-click login</span>
-        </div>
-
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          {/* User / Patient */}
-          <button
-            type="button"
-            onClick={() => handleQuickDemo('patient')}
-            disabled={loading}
-            className="p-2 bg-white hover:bg-sky-600 hover:text-white text-slate-800 rounded-xl border border-slate-200 hover:border-sky-600 text-left transition-all shadow-2xs group cursor-pointer"
-            title="Move to User (Patient) Companion Page"
-          >
-            <div className="flex items-center space-x-1 text-[#0284C7] group-hover:text-white mb-0.5">
-              <Brain className="w-3 h-3" />
-              <span className="text-[10px] font-bold uppercase">1. USER</span>
-            </div>
-            <div className="text-[11px] font-bold leading-tight truncate">Arthur (Patient)</div>
-          </button>
-
-          {/* Clinical */}
-          <button
-            type="button"
-            onClick={() => handleQuickDemo('nurse')}
-            disabled={loading}
-            className="p-2 bg-white hover:bg-emerald-600 hover:text-white text-slate-800 rounded-xl border border-slate-200 hover:border-emerald-600 text-left transition-all shadow-2xs group cursor-pointer"
-            title="Move to Clinical Triage Page"
-          >
-            <div className="flex items-center space-x-1 text-emerald-600 group-hover:text-white mb-0.5">
-              <Stethoscope className="w-3 h-3" />
-              <span className="text-[10px] font-bold uppercase">2. CLINICAL</span>
-            </div>
-            <div className="text-[11px] font-bold leading-tight truncate">Sarah RN</div>
-          </button>
-
-          {/* Family */}
-          <button
-            type="button"
-            onClick={() => handleQuickDemo('family')}
-            disabled={loading}
-            className="p-2 bg-white hover:bg-indigo-600 hover:text-white text-slate-800 rounded-xl border border-slate-200 hover:border-indigo-600 text-left transition-all shadow-2xs group cursor-pointer"
-            title="Move to Family Portal Page"
-          >
-            <div className="flex items-center space-x-1 text-indigo-600 group-hover:text-white mb-0.5">
-              <HeartHandshake className="w-3 h-3" />
-              <span className="text-[10px] font-bold uppercase">3. FAMILY</span>
-            </div>
-            <div className="text-[11px] font-bold leading-tight truncate">Eleanor P.</div>
-          </button>
-
-          {/* Admin */}
-          <button
-            type="button"
-            onClick={() => handleQuickDemo('admin')}
-            disabled={loading}
-            className="p-2 bg-white hover:bg-slate-900 hover:text-white text-slate-800 rounded-xl border border-slate-200 hover:border-slate-900 text-left transition-all shadow-2xs group cursor-pointer"
-            title="Move to Admin Console Page"
-          >
-            <div className="flex items-center space-x-1 text-teal-600 group-hover:text-teal-300 mb-0.5">
-              <Shield className="w-3 h-3" />
-              <span className="text-[10px] font-bold uppercase">4. ADMIN</span>
-            </div>
-            <div className="text-[11px] font-bold leading-tight truncate">Dr. Vance</div>
-          </button>
-        </div>
       </div>
 
     </div>

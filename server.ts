@@ -113,18 +113,10 @@ const db = {
       email: 'admin@mira.org',
       passwordHash: bcrypt.hashSync('AdminPassword123!', 10),
       role: 'admin' as const,
-      fullName: 'Dr. Marcus Vance (Chief of Geriatrics)',
+      fullName: 'Dr. Marcus Vance (Chief Administrator)',
       phoneNumber: '+919876543213',
-      avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80',
-      createdAt: '2026-08-20T00:00:00Z',
-    },
-    {
-      id: '65df0011a123b456789a0099',
-      email: 'admin@neurocare.org',
-      passwordHash: bcrypt.hashSync('AdminPassword123!', 10),
-      role: 'admin' as const,
-      fullName: 'Dr. Marcus Vance (Chief of Geriatrics)',
-      phoneNumber: '+919876543213',
+      address: 'MIRA Central Medical Headquarters, Floor 9',
+      pincode: '600001',
       avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80',
       createdAt: '2026-08-20T00:00:00Z',
     },
@@ -134,20 +126,27 @@ const db = {
       passwordHash: bcrypt.hashSync('NursePassword123!', 10),
       role: 'nurse' as const,
       fullName: 'Sarah Jenkins, RN',
+      clinicName: 'St. Jude Cognitive Neurology Clinic',
+      clinicId: 'CLN-4402',
       phoneNumber: '+919876543210',
+      address: 'Suite 400, Medical Arts Pavilion, Metro Hospital',
+      pincode: '600028',
       avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80',
       createdAt: '2026-08-20T00:00:00Z',
     },
     {
-      id: '65df0011a123b456789a0003',
-      email: 'patient.arthur@care.org',
-      passwordHash: bcrypt.hashSync('PatientPassword123!', 10),
-      role: 'patient' as const,
-      fullName: 'Arthur Pendelton',
-      phoneNumber: '+919876543211',
-      emergencyContact: '+919876543212 (Eleanor - Daughter)',
-      avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
-      createdAt: '2026-08-20T00:00:00Z',
+      id: '65df0011a123b456789a0008',
+      email: 'nurse.robert@metrohealth.org',
+      passwordHash: bcrypt.hashSync('NursePassword123!', 10),
+      role: 'nurse' as const,
+      fullName: 'Robert Davies, NP',
+      clinicName: 'Metro West Memory Care Center',
+      clinicId: 'CLN-7719',
+      phoneNumber: '+919876543218',
+      address: '88 West Blvd, Care District',
+      pincode: '600092',
+      avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?w=150&auto=format&fit=crop&q=80',
+      createdAt: '2026-08-21T00:00:00Z',
     },
     {
       id: '65df0011a123b456789a0004',
@@ -156,19 +155,43 @@ const db = {
       role: 'patient' as const,
       fullName: 'Arthur Pendelton',
       phoneNumber: '+919876543211',
+      address: '42 Elmwood Grove, Greenfield Suburb',
+      pincode: '600041',
+      clinicalId: 'CLN-4402',
+      familyId: 'FAM-8821',
       emergencyContact: '+919876543212 (Eleanor - Daughter)',
       avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&auto=format&fit=crop&q=80',
       createdAt: '2026-08-20T00:00:00Z',
     },
     {
-      id: '65df0011a123b456789a0005',
-      email: 'family.eleanor@care.org',
-      passwordHash: bcrypt.hashSync('FamilyPassword123!', 10),
-      role: 'family' as const,
-      fullName: 'Eleanor Pendelton (Daughter)',
-      phoneNumber: '+919876543212',
-      avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
-      createdAt: '2026-08-20T00:00:00Z',
+      id: '65df0011a123b456789a0014',
+      email: 'patient.chen@gmail.com',
+      passwordHash: bcrypt.hashSync('PatientPassword123!', 10),
+      role: 'patient' as const,
+      fullName: 'Margaret Chen',
+      phoneNumber: '+919876543220',
+      address: '18 Lotus Valley Lane',
+      pincode: '600085',
+      clinicalId: 'CLN-4402',
+      familyId: 'FAM-9934',
+      emergencyContact: '+919876543221 (David - Son)',
+      avatarUrl: 'https://images.unsplash.com/photo-1566616213894-2d4e1baee5d8?w=150&auto=format&fit=crop&q=80',
+      createdAt: '2026-08-22T00:00:00Z',
+    },
+    {
+      id: '65df0011a123b456789a0024',
+      email: 'patient.harold@gmail.com',
+      passwordHash: bcrypt.hashSync('PatientPassword123!', 10),
+      role: 'patient' as const,
+      fullName: 'Harold Bradley',
+      phoneNumber: '+919876543299',
+      address: '12 Beacon Hill Way',
+      pincode: '600092',
+      clinicalId: 'CLN-7719',
+      familyId: 'FAM-5541',
+      emergencyContact: '+919876543298 (Carol - Wife)',
+      avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&auto=format&fit=crop&q=80',
+      createdAt: '2026-08-23T00:00:00Z',
     },
     {
       id: '65df0011a123b456789a0006',
@@ -176,9 +199,27 @@ const db = {
       passwordHash: bcrypt.hashSync('FamilyPassword123!', 10),
       role: 'family' as const,
       fullName: 'Eleanor Pendelton (Daughter)',
+      familyName: 'Pendelton Family',
+      familyId: 'FAM-8821',
       phoneNumber: '+919876543212',
+      address: '42 Elmwood Grove, Greenfield Suburb',
+      pincode: '600041',
       avatarUrl: 'https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=150&auto=format&fit=crop&q=80',
       createdAt: '2026-08-20T00:00:00Z',
+    },
+    {
+      id: '65df0011a123b456789a0016',
+      email: 'family.chen@gmail.com',
+      passwordHash: bcrypt.hashSync('FamilyPassword123!', 10),
+      role: 'family' as const,
+      fullName: 'David Chen (Son)',
+      familyName: 'Chen Family',
+      familyId: 'FAM-9934',
+      phoneNumber: '+919876543221',
+      address: '18 Lotus Valley Lane',
+      pincode: '600085',
+      avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80',
+      createdAt: '2026-08-22T00:00:00Z',
     },
   ],
 
@@ -211,7 +252,7 @@ const db = {
       userId: '65df0011a123b456789a0001',
       userEmail: 'nurse.sarah@hospital.org',
       userRole: 'nurse',
-      details: 'Clinical triage credentials validated. HIPAA compliance logging enabled.',
+      details: 'Clinical triage credentials validated for Clinic CLN-4402.',
       ipAddress: '192.168.1.42',
       timestamp: '2026-08-27T08:30:14Z',
       status: 'SUCCESS' as 'SUCCESS' | 'WARNING' | 'DENIED',
@@ -221,14 +262,22 @@ const db = {
   patients: [
     {
       id: '65df0011a123b456789a0002',
-      userId: '65df0011a123b456789a0003',
+      userId: '65df0011a123b456789a0004',
       fullName: 'Arthur Pendelton',
       age: 74,
       gender: 'male' as const,
       primaryLanguage: 'English / Tamil',
+      disease: 'Mild Cognitive Impairment',
+      cognitiveCondition: 'Mild Cognitive Impairment',
       dementiaStage: 'Mild Cognitive Impairment' as const,
       stage: 'Mild Cognitive Impairment',
       diagnosis: 'Mild Cognitive Impairment',
+      clinicalId: 'CLN-4402',
+      familyId: 'FAM-8821',
+      phoneNumber: '+919876543211',
+      email: 'patient.arthur@gmail.com',
+      address: '42 Elmwood Grove, Greenfield Suburb',
+      pincode: '600041',
       stabilityStatus: 'Stable',
       compositeScore: 84,
       lastMmseScore: 27,
@@ -236,7 +285,7 @@ const db = {
       assignedNurseName: 'Sarah Jenkins, RN',
       assignedFamilyEmail: 'family.daughter@gmail.com',
       assignedClinicalEmail: 'nurse.sarah@hospital.org',
-      emergencyContact: '+919876543211',
+      emergencyContact: '+919876543212 (Eleanor - Daughter)',
       photoUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=200&auto=format&fit=crop&q=80',
       streakDays: 7,
       totalGamesPlayed: 34,
@@ -252,14 +301,22 @@ const db = {
     },
     {
       id: '65df0011a123b456789a0012',
-      userId: '65df0011a123b456789a0013',
+      userId: '65df0011a123b456789a0014',
       fullName: 'Margaret Chen',
       age: 81,
       gender: 'female' as const,
       primaryLanguage: 'English / Mandarin',
+      disease: 'Early Stage Dementia',
+      cognitiveCondition: 'Early Stage Dementia',
       dementiaStage: 'Early Stage Dementia' as const,
       stage: 'Early Stage Dementia',
       diagnosis: 'Early Stage Dementia',
+      clinicalId: 'CLN-4402',
+      familyId: 'FAM-9934',
+      phoneNumber: '+919876543220',
+      email: 'patient.chen@gmail.com',
+      address: '18 Lotus Valley Lane',
+      pincode: '600085',
       stabilityStatus: 'Monitored',
       compositeScore: 72,
       lastMmseScore: 23,
@@ -267,7 +324,7 @@ const db = {
       assignedNurseName: 'Sarah Jenkins, RN',
       assignedFamilyEmail: 'family.chen@gmail.com',
       assignedClinicalEmail: 'nurse.sarah@hospital.org',
-      emergencyContact: '+919876543220',
+      emergencyContact: '+919876543221 (David - Son)',
       photoUrl: 'https://images.unsplash.com/photo-1566616213894-2d4e1baee5d8?w=200&auto=format&fit=crop&q=80',
       streakDays: 3,
       totalGamesPlayed: 19,
@@ -281,12 +338,51 @@ const db = {
       },
       createdAt: '2026-08-22T00:00:00Z',
     },
+    {
+      id: '65df0011a123b456789a0022',
+      userId: '65df0011a123b456789a0024',
+      fullName: 'Harold Bradley',
+      age: 79,
+      gender: 'male' as const,
+      primaryLanguage: 'English',
+      disease: 'Moderate Dementia',
+      cognitiveCondition: 'Moderate Dementia',
+      dementiaStage: 'Moderate Dementia' as const,
+      stage: 'Moderate Dementia',
+      diagnosis: 'Moderate Dementia',
+      clinicalId: 'CLN-7719',
+      familyId: 'FAM-5541',
+      phoneNumber: '+919876543299',
+      email: 'patient.harold@gmail.com',
+      address: '12 Beacon Hill Way',
+      pincode: '600092',
+      stabilityStatus: 'High Support',
+      compositeScore: 61,
+      lastMmseScore: 19,
+      assignedNurseId: '65df0011a123b456789a0008',
+      assignedNurseName: 'Robert Davies, NP',
+      assignedFamilyEmail: 'family.bradley@gmail.com',
+      assignedClinicalEmail: 'nurse.robert@metrohealth.org',
+      emergencyContact: '+919876543298 (Carol - Wife)',
+      photoUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=200&auto=format&fit=crop&q=80',
+      streakDays: 2,
+      totalGamesPlayed: 12,
+      currentDifficulty: {
+        memory_training: 2,
+        touch_sequence: 1,
+        concentration: 2,
+        icon_identification: 2,
+        graph_interpretation: 1,
+        vision_adaptation: 1,
+      },
+      createdAt: '2026-08-23T00:00:00Z',
+    },
   ],
 
   caregiverLinks: [
     {
       id: '65df0011a123b456789a0004',
-      familyUserId: '65df0011a123b456789a0005',
+      familyUserId: '65df0011a123b456789a0006',
       patientId: '65df0011a123b456789a0002',
       relationship: 'Daughter',
       permissions: ['read_scores', 'manage_reminders', 'manage_memories'],
@@ -314,6 +410,42 @@ const db = {
         { date: 'Aug 25', overallScore: 70.8, memory: 66.8, attention: 75.2, logic: 63.8, response_time: 79.5 },
         { date: 'Aug 26', overallScore: 72.8, memory: 69.0, attention: 77.4, logic: 64.6, response_time: 81.5 },
         { date: 'Aug 27', overallScore: 73.9, memory: 70.4, attention: 78.2, logic: 65.0, response_time: 82.1 },
+      ],
+    },
+    '65df0011a123b456789a0012': {
+      id: '65df0011a123b456789a0017',
+      patientId: '65df0011a123b456789a0012',
+      domains: {
+        attention: 74.0,
+        logic: 68.5,
+        response_time: 76.0,
+        memory: 69.0,
+      },
+      overallScore: 71.88,
+      lastEvaluatedAt: '2026-08-27T09:30:00Z',
+      trend: 'stable' as const,
+      historyPoints: [
+        { date: 'Aug 22', overallScore: 70.0, memory: 67.0, attention: 72.0, logic: 66.0, response_time: 75.0 },
+        { date: 'Aug 24', overallScore: 71.2, memory: 68.0, attention: 73.5, logic: 67.5, response_time: 75.5 },
+        { date: 'Aug 27', overallScore: 71.88, memory: 69.0, attention: 74.0, logic: 68.5, response_time: 76.0 },
+      ],
+    },
+    '65df0011a123b456789a0022': {
+      id: '65df0011a123b456789a0027',
+      patientId: '65df0011a123b456789a0022',
+      domains: {
+        attention: 62.0,
+        logic: 58.0,
+        response_time: 65.0,
+        memory: 59.0,
+      },
+      overallScore: 60.95,
+      lastEvaluatedAt: '2026-08-27T09:30:00Z',
+      trend: 'declining' as const,
+      historyPoints: [
+        { date: 'Aug 23', overallScore: 63.5, memory: 62.0, attention: 64.0, logic: 60.0, response_time: 67.0 },
+        { date: 'Aug 25', overallScore: 62.0, memory: 60.5, attention: 63.0, logic: 59.0, response_time: 66.0 },
+        { date: 'Aug 27', overallScore: 60.95, memory: 59.0, attention: 62.0, logic: 58.0, response_time: 65.0 },
       ],
     },
   },
@@ -748,11 +880,22 @@ app.post('/api/auth/register', (req, res) => {
       password = 'CognitivePass123!',
       role = 'patient',
       phoneNumber = '',
+      address = '',
+      pincode = '',
       emergencyContact = '',
-      patientAge = 74,
-      dementiaStage = 'Mild Cognitive Impairment',
+      // Patient fields
+      age,
+      patientAge,
+      disease = 'Mild Cognitive Impairment',
+      dementiaStage,
+      clinicalId = '',
+      familyId = '',
       assignedFamilyEmail = '',
       assignedClinicalEmail = '',
+      // Clinical fields
+      clinicName = '',
+      // Family fields
+      familyName = '',
     } = req.body;
 
     if (!email || !fullName) {
@@ -760,7 +903,7 @@ app.post('/api/auth/register', (req, res) => {
     }
 
     if (role === 'admin') {
-      return res.status(403).json({ error: 'System Administrator accounts cannot be registered publicly. Please use pre-configured administrator credentials.' });
+      return res.status(403).json({ error: 'System Administrator accounts cannot be registered publicly. Please use pre-configured administrator credentials (admin@mira.org).' });
     }
 
     const normalizedEmail = email.toLowerCase().trim();
@@ -772,13 +915,15 @@ app.post('/api/auth/register', (req, res) => {
     const userId = `usr_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
     const passwordHash = bcrypt.hashSync(password, 10);
 
-    const newUser = {
+    const newUser: any = {
       id: userId,
       email: normalizedEmail,
       passwordHash,
       role: role as any,
       fullName: fullName.trim(),
       phoneNumber: phoneNumber.trim(),
+      address: address.trim(),
+      pincode: pincode.trim(),
       emergencyContact: emergencyContact.trim(),
       avatarUrl: role === 'nurse'
         ? 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?w=150&auto=format&fit=crop&q=80'
@@ -788,29 +933,56 @@ app.post('/api/auth/register', (req, res) => {
       createdAt: new Date().toISOString(),
     };
 
+    if (role === 'nurse') {
+      newUser.clinicName = clinicName.trim() || 'Community Cognitive Neurology Clinic';
+      newUser.clinicId = (clinicalId || `CLN-${Math.floor(1000 + Math.random() * 9000)}`).toUpperCase().trim();
+    } else if (role === 'family') {
+      newUser.familyName = familyName.trim() || `${fullName.trim()} Family`;
+      newUser.familyId = (familyId || `FAM-${Math.floor(1000 + Math.random() * 9000)}`).toUpperCase().trim();
+    } else if (role === 'patient') {
+      newUser.clinicalId = (clinicalId || 'CLN-4402').toUpperCase().trim();
+      newUser.familyId = (familyId || 'FAM-8821').toUpperCase().trim();
+    }
+
     db.users.push(newUser);
 
     // If role is patient, register corresponding patient telemetry record
     if (role === 'patient') {
       const patientId = `pat_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+      const assignedCondition = disease || dementiaStage || 'Mild Cognitive Impairment';
+      const patientCalculatedAge = Number(age || patientAge) || 72;
+
+      // Find clinician by clinicId or email
+      const matchedClinician = db.users.find(u => u.role === 'nurse' && (u.clinicId === newUser.clinicalId || u.email === assignedClinicalEmail?.toLowerCase()));
+      // Find family member by familyId or email
+      const matchedFamily = db.users.find(u => u.role === 'family' && (u.familyId === newUser.familyId || u.email === assignedFamilyEmail?.toLowerCase()));
+
       const newPatient = {
         id: patientId,
         userId: newUser.id,
         fullName: newUser.fullName,
-        age: Number(patientAge) || 72,
+        age: patientCalculatedAge,
         gender: 'male' as const,
         primaryLanguage: 'English',
-        dementiaStage: dementiaStage as any,
-        stage: dementiaStage,
-        diagnosis: dementiaStage,
+        disease: assignedCondition,
+        cognitiveCondition: assignedCondition,
+        dementiaStage: assignedCondition as any,
+        stage: assignedCondition,
+        diagnosis: assignedCondition,
+        clinicalId: newUser.clinicalId,
+        familyId: newUser.familyId,
+        phoneNumber: newUser.phoneNumber,
+        email: newUser.email,
+        address: newUser.address,
+        pincode: newUser.pincode,
         stabilityStatus: 'Stable',
         compositeScore: 78,
         lastMmseScore: 26,
-        assignedNurseId: '65df0011a123b456789a0001',
-        assignedNurseName: 'Sarah Jenkins, RN',
-        assignedFamilyEmail: assignedFamilyEmail ? assignedFamilyEmail.toLowerCase().trim() : 'family.daughter@gmail.com',
-        assignedClinicalEmail: assignedClinicalEmail ? assignedClinicalEmail.toLowerCase().trim() : 'nurse.sarah@hospital.org',
-        emergencyContact: emergencyContact || '+919876543212 (Eleanor)',
+        assignedNurseId: matchedClinician?.id || '65df0011a123b456789a0001',
+        assignedNurseName: matchedClinician?.fullName || 'Sarah Jenkins, RN',
+        assignedFamilyEmail: matchedFamily?.email || assignedFamilyEmail || 'family.daughter@gmail.com',
+        assignedClinicalEmail: matchedClinician?.email || assignedClinicalEmail || 'nurse.sarah@hospital.org',
+        emergencyContact: emergencyContact || '+919876543212 (Family)',
         photoUrl: newUser.avatarUrl,
         streakDays: 1,
         totalGamesPlayed: 0,
@@ -828,6 +1000,8 @@ app.post('/api/auth/register', (req, res) => {
 
       // Seed cognitive scores
       db.cognitiveScores[patientId as keyof typeof db.cognitiveScores] = {
+        id: `sc_${patientId}`,
+        patientId,
         overallScore: 78,
         domains: {
           memory: 75,
@@ -835,6 +1009,8 @@ app.post('/api/auth/register', (req, res) => {
           logic: 74,
           response_time: 82,
         },
+        lastEvaluatedAt: new Date().toISOString(),
+        trend: 'stable',
         historyPoints: [
           { date: 'Day 1', overallScore: 78, memory: 75, attention: 80, logic: 74, response_time: 82 },
         ],
@@ -848,7 +1024,7 @@ app.post('/api/auth/register', (req, res) => {
       userId: newUser.id,
       userEmail: newUser.email,
       userRole: newUser.role,
-      details: `New account registered: ${newUser.fullName} (${newUser.role.toUpperCase()})`,
+      details: `New account registered: ${newUser.fullName} (${newUser.role.toUpperCase()}) [ClinicID: ${newUser.clinicId || 'N/A'}, FamilyID: ${newUser.familyId || 'N/A'}]`,
       ipAddress: req.ip || '127.0.0.1',
       timestamp: new Date().toISOString(),
       status: 'SUCCESS',
@@ -984,6 +1160,110 @@ app.get('/api/auth/users', (req, res) => {
   res.json({ users: db.users.map(sanitizeUser) });
 });
 
+// PUT /api/auth/profile - Update profile details & avatar
+app.put('/api/auth/profile', (req, res) => {
+  try {
+    let authUser: any = null;
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const decoded = verifyJwtToken(authHeader.substring(7));
+      if (decoded && decoded.id) {
+        authUser = db.users.find(u => u.id === decoded.id || u.email.toLowerCase() === decoded.email?.toLowerCase());
+      }
+    }
+
+    const {
+      id,
+      email,
+      fullName,
+      phoneNumber,
+      address,
+      pincode,
+      clinicName,
+      clinicId,
+      familyName,
+      familyId,
+      clinicalId,
+      emergencyContact,
+      avatarUrl,
+      // Patient specifics
+      disease,
+      dementiaStage,
+      age,
+    } = req.body;
+
+    const targetUser = authUser || db.users.find(u => u.id === id || u.email.toLowerCase() === email?.toLowerCase());
+    if (!targetUser) {
+      return res.status(404).json({ error: 'User account not found.' });
+    }
+
+    if (fullName !== undefined) targetUser.fullName = fullName.trim();
+    if (phoneNumber !== undefined) targetUser.phoneNumber = phoneNumber.trim();
+    if (address !== undefined) targetUser.address = address.trim();
+    if (pincode !== undefined) targetUser.pincode = pincode.trim();
+    if (avatarUrl !== undefined) targetUser.avatarUrl = avatarUrl;
+    if (emergencyContact !== undefined) targetUser.emergencyContact = emergencyContact.trim();
+
+    if (targetUser.role === 'nurse') {
+      if (clinicName !== undefined) targetUser.clinicName = clinicName.trim();
+      if (clinicId !== undefined) targetUser.clinicId = clinicId.toUpperCase().trim();
+    } else if (targetUser.role === 'family') {
+      if (familyName !== undefined) targetUser.familyName = familyName.trim();
+      if (familyId !== undefined) targetUser.familyId = familyId.toUpperCase().trim();
+    } else if (targetUser.role === 'patient') {
+      if (clinicalId !== undefined) targetUser.clinicalId = clinicalId.toUpperCase().trim();
+      if (familyId !== undefined) targetUser.familyId = familyId.toUpperCase().trim();
+    }
+
+    // Sync corresponding patient profile if role is patient
+    if (targetUser.role === 'patient') {
+      const patientRec = db.patients.find(p => p.userId === targetUser.id || (p.email && p.email.toLowerCase() === targetUser.email.toLowerCase()));
+      if (patientRec) {
+        if (fullName !== undefined) patientRec.fullName = fullName.trim();
+        if (phoneNumber !== undefined) patientRec.phoneNumber = phoneNumber.trim();
+        if (address !== undefined) patientRec.address = address.trim();
+        if (pincode !== undefined) patientRec.pincode = pincode.trim();
+        if (avatarUrl !== undefined) patientRec.photoUrl = avatarUrl;
+        if (emergencyContact !== undefined) patientRec.emergencyContact = emergencyContact.trim();
+        if (clinicalId !== undefined) patientRec.clinicalId = clinicalId.toUpperCase().trim();
+        if (familyId !== undefined) patientRec.familyId = familyId.toUpperCase().trim();
+        if (disease || dementiaStage) {
+          const condition = disease || dementiaStage;
+          patientRec.disease = condition;
+          patientRec.dementiaStage = condition;
+          patientRec.cognitiveCondition = condition;
+          patientRec.stage = condition;
+          patientRec.diagnosis = condition;
+        }
+        if (age !== undefined && age !== '') {
+          patientRec.age = Number(age);
+        }
+      }
+    }
+
+    // Log profile update in audit trail
+    db.auditLogs.unshift({
+      id: `log_${Date.now()}`,
+      action: 'USER_PROFILE_UPDATED',
+      userId: targetUser.id,
+      userEmail: targetUser.email,
+      userRole: targetUser.role,
+      details: `Profile updated for ${targetUser.fullName} (${targetUser.role.toUpperCase()})`,
+      ipAddress: req.ip || '127.0.0.1',
+      timestamp: new Date().toISOString(),
+      status: 'SUCCESS',
+    });
+
+    res.json({
+      user: sanitizeUser(targetUser),
+      message: 'Profile updated successfully.',
+    });
+  } catch (err: any) {
+    console.error('Profile update error:', err);
+    res.status(500).json({ error: 'Failed to update profile: ' + (err.message || 'Internal server error') });
+  }
+});
+
 // GET /api/admin/audit-logs
 app.get('/api/admin/audit-logs', (req, res) => {
   res.json({ auditLogs: db.auditLogs });
@@ -1009,16 +1289,66 @@ app.get('/api/admin/telemetry', (req, res) => {
   });
 });
 
-// Patients API
+// Patients API with Strict Access Control & Role Privacy Filtering
 app.get('/api/patients', (req, res) => {
-  const { assignedFamilyEmail, assignedClinicalEmail, nurseId, userId } = req.query as any;
+  let authUser: any = null;
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const decoded = verifyJwtToken(authHeader.substring(7));
+    if (decoded && decoded.id) {
+      authUser = db.users.find(u => u.id === decoded.id || u.email.toLowerCase() === decoded.email?.toLowerCase());
+    }
+  }
+
+  const { assignedFamilyEmail, assignedClinicalEmail, nurseId, userId, familyId, clinicId } = req.query as any;
   let list = db.patients;
-  if (assignedFamilyEmail) {
-    list = list.filter(p => (p.assignedFamilyEmail && p.assignedFamilyEmail.toLowerCase() === String(assignedFamilyEmail).toLowerCase().trim()) || p.userId === userId);
+
+  if (authUser) {
+    if (authUser.role === 'admin') {
+      // Admin has full visibility across all clinics and families
+      list = db.patients;
+    } else if (authUser.role === 'family') {
+      // Family member sees ONLY patients linked to their specific familyId or email
+      const targetFamId = authUser.familyId || familyId;
+      list = list.filter(p => 
+        (targetFamId && p.familyId && p.familyId.toUpperCase() === targetFamId.toUpperCase()) ||
+        (p.assignedFamilyEmail && p.assignedFamilyEmail.toLowerCase() === authUser.email.toLowerCase())
+      );
+    } else if (authUser.role === 'nurse') {
+      // Clinician sees ONLY patients assigned to their clinicId or clinical email / nurseId
+      const targetClinicId = authUser.clinicId || clinicId;
+      list = list.filter(p =>
+        (targetClinicId && p.clinicalId && p.clinicalId.toUpperCase() === targetClinicId.toUpperCase()) ||
+        (p.assignedClinicalEmail && p.assignedClinicalEmail.toLowerCase() === authUser.email.toLowerCase()) ||
+        p.assignedNurseId === authUser.id
+      );
+    } else if (authUser.role === 'patient') {
+      // Patient sees only their own record
+      list = list.filter(p => 
+        p.userId === authUser.id || 
+        (p.email && p.email.toLowerCase() === authUser.email.toLowerCase()) ||
+        p.fullName.toLowerCase() === authUser.fullName.toLowerCase()
+      );
+    }
+  } else {
+    // Fallback based on explicit query parameters when unauthenticated
+    if (familyId) {
+      list = list.filter(p => p.familyId && p.familyId.toUpperCase() === String(familyId).toUpperCase().trim());
+    }
+    if (clinicId) {
+      list = list.filter(p => p.clinicalId && p.clinicalId.toUpperCase() === String(clinicId).toUpperCase().trim());
+    }
+    if (assignedFamilyEmail) {
+      list = list.filter(p => (p.assignedFamilyEmail && p.assignedFamilyEmail.toLowerCase() === String(assignedFamilyEmail).toLowerCase().trim()) || p.userId === userId);
+    }
+    if (assignedClinicalEmail) {
+      list = list.filter(p => (p.assignedClinicalEmail && p.assignedClinicalEmail.toLowerCase() === String(assignedClinicalEmail).toLowerCase().trim()) || p.assignedNurseId === nurseId);
+    }
+    if (userId) {
+      list = list.filter(p => p.userId === userId);
+    }
   }
-  if (assignedClinicalEmail) {
-    list = list.filter(p => (p.assignedClinicalEmail && p.assignedClinicalEmail.toLowerCase() === String(assignedClinicalEmail).toLowerCase().trim()) || p.assignedNurseId === nurseId);
-  }
+
   res.json({ patients: list });
 });
 

@@ -110,6 +110,20 @@ export const api = {
     return data;
   },
 
+  async updateProfile(payload: Partial<User> & { disease?: string; dementiaStage?: string; age?: number; emergencyContact?: string; clinicalId?: string; familyId?: string }): Promise<{ user: User; message: string }> {
+    const res = await fetch('/api/auth/profile', {
+      method: 'PUT',
+      headers: this.getAuthHeaders(),
+      body: JSON.stringify(payload),
+    });
+
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || 'Failed to update profile.');
+    }
+    return data;
+  },
+
   logout(): void {
     this.removeToken();
   },
@@ -130,8 +144,10 @@ export const api = {
   },
 
   // Patients
-  async getPatients(params?: { assignedFamilyEmail?: string; assignedClinicalEmail?: string; userId?: string }): Promise<{ patients: PatientProfile[] }> {
+  async getPatients(params?: { assignedFamilyEmail?: string; assignedClinicalEmail?: string; userId?: string; familyId?: string; clinicId?: string }): Promise<{ patients: PatientProfile[] }> {
     const searchParams = new URLSearchParams();
+    if (params?.familyId) searchParams.append('familyId', params.familyId);
+    if (params?.clinicId) searchParams.append('clinicId', params.clinicId);
     if (params?.assignedFamilyEmail) searchParams.append('assignedFamilyEmail', params.assignedFamilyEmail);
     if (params?.assignedClinicalEmail) searchParams.append('assignedClinicalEmail', params.assignedClinicalEmail);
     if (params?.userId) searchParams.append('userId', params.userId);

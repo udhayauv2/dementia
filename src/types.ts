@@ -14,6 +14,12 @@ export interface User {
   role: Role;
   fullName: string;
   phoneNumber?: string;
+  address?: string;
+  pincode?: string;
+  familyId?: string;
+  clinicId?: string;
+  clinicName?: string;
+  familyName?: string;
   avatarUrl?: string;
   createdAt?: string;
 }
@@ -26,7 +32,15 @@ export interface PatientProfile {
   gender: 'male' | 'female' | 'other';
   primaryLanguage: string;
   dementiaStage: DementiaStage;
-  assignedNurseId: string;
+  disease?: string;
+  cognitiveCondition?: string;
+  clinicalId?: string;
+  familyId?: string;
+  phoneNumber?: string;
+  email?: string;
+  address?: string;
+  pincode?: string;
+  assignedNurseId?: string;
   assignedNurseName?: string;
   assignedFamilyEmail?: string;
   assignedClinicalEmail?: string;
@@ -285,11 +299,22 @@ export interface RegisterPayload {
   password?: string;
   role: Role;
   phoneNumber?: string;
+  address?: string;
+  pincode?: string;
   emergencyContact?: string;
+  // Patient-specific
+  age?: number;
   patientAge?: number;
+  disease?: string;
   dementiaStage?: DementiaStage;
+  clinicalId?: string;
+  familyId?: string;
   assignedFamilyEmail?: string;
   assignedClinicalEmail?: string;
+  // Clinical-specific
+  clinicName?: string;
+  // Family-specific
+  familyName?: string;
 }
 
 export interface AuditLogItem {
